@@ -51,17 +51,44 @@ function ui(t){
 const btn=(p,t,f,main)=>{const b=document.createElement('button');b.textContent=t;if(main)b.className='main';b.onclick=()=>{unlock();snd(420,560,.06,'sine',.04);f()};p.appendChild(b);return b};
 let playing=false;const open=()=>!$('title').hidden||!$('menu').hidden||!panel.hidden;
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-function toTitle(){playing=false;saveTime();$('menu').hidden=panel.hidden=true;$('title').hidden=false;talk.on=false;frozen=false;musicMode('calm');const b=$('tb');b.innerHTML='';const go=SAVE.cp>=0;
- if(go)btn(b,'Weiterspielen',()=>start('level'),1);
- btn(b,go?'Neu beginnen':'Spiel beginnen',()=>{if(go&&!b.sure){b.sure=1;b.children[1].textContent='Wirklich neu? Noch mal tippen';return}SAVE={...SAVE0,broken:[]};store('glutschal-save',SAVE);b.sure=0;start('level',true)},!go);
- btn(b,'Übungsräume',()=>sub());btn(b,'Einstellungen',()=>settings());b.sure=0}
-function sub(){const b=$('tb');b.innerHTML='';btn(b,'Kampfplatz',()=>start('arena'));btn(b,'Parcours',()=>start('parcours'));btn(b,'Laternenmann',()=>start('boss'));btn(b,'Zurück',toTitle)}
+const MENU={"nx": 0.425, "ny": 0.39, "mx": 0.79, "my": 0.26, "ax": 0.565},EYE=[0,[-.395,-.13,.388,-.13,.088,.07],[-.40,-.122,.408,-.122,.075,.026],[-.414,-.118,.40,-.118,.05,.075]];
+/* ---------- Startmenue ---------- */
+const AREAS=['Moorrand','Versunkenes Dorf','Alte Birken','Vergessener Friedhof','Stille Lichtung'];
+const TM={c:$('mc'),x:$('mc').getContext('2d'),img:new Image(),px:0,py:0,fx:null,fy:null,f:1,g:1,o:1,bl:2,idle:0,sp:[],t:0,go:0,mood:0,sx:0};
+TM.img.src='art/menu.webp';
+let canContinue=()=>SAVE.cp>=0||!!SAVE.intro;
+function nav(items,back){const b=$('tb');b.innerHTML='';items.forEach(([t,f,o={}],i)=>{const q=btn(b,'',f);q.className='nav'+(o.main?' hot':'')+(o.dim?' dim':'');const s=document.createElement('span');s.textContent=t;q.appendChild(s);if(o.sub){const e=document.createElement('small');e.textContent=o.sub;q.appendChild(e)}q.style.animationDelay=i*.05+'s';q.onpointerenter=()=>{TM.mood=o.mood||0};q.onfocus=()=>{TM.mood=o.mood||0}});if(back)btn(b,'Zurück',back).className='nav dim'}
+function toTitle(){playing=false;saveTime();$('menu').hidden=panel.hidden=true;$('title').hidden=false;$('title').classList.remove('bye');$('tsub').hidden=false;talk.on=false;frozen=false;TM.go=0;TM.mood=0;musicMode('calm');mainNav()}
+function mainNav(){$('tsub').textContent='Es wurde nie wieder Tag.';const c=canContinue(),l=[];
+ if(c)l.push(['Fortsetzen',()=>leave(()=>start('level')),{main:1,sub:(SAVE.done?'Kapitel 1 geschafft':AREAS[SAVE.cp]||'Moorrand')+', '+fmt(SAVE.time)+', '+secrets()+' von 3 Geheimnissen'}]);
+ l.push(['Neues Spiel',()=>c?askNew():fresh(),{main:!c,mood:c?2:0}],['Übungsräume',roomNav],['Einstellungen',()=>settings()]);nav(l)}
+function fresh(){leave(()=>{SAVE={...SAVE0,broken:[],bv:2};store('glutschal-save',SAVE);start('level',true)},3)}
+function askNew(){$('tsub').textContent='Dein alter Spielstand geht dabei verloren.';nav([['Ja, neu beginnen',fresh,{main:1,mood:3}]],mainNav);TM.mood=2}
+function roomNav(){$('tsub').textContent='Zum Üben, ohne deinen Spielstand zu ändern.';nav([['Kampfplatz',()=>leave(()=>start('arena')),{sub:'Gegner in Runden'}],['Parcours',()=>leave(()=>start('parcours')),{sub:'Springen und dashen'}],['Laternenmann',()=>leave(()=>start('boss')),{sub:'Der Boss von Kapitel 1',mood:2}]],mainNav)}
+/* Abblenden, der Mond sieht noch einmal her */
+function leave(f,mood=2){if(TM.go)return;TM.go=1;TM.mood=mood;$('title').classList.add('bye');setTimeout(()=>{TM.go=0;f()},window.__manual?0:520)}
+addEventListener('pointermove',e=>{const p=local(e);TM.fx=p.x;TM.fy=p.y;TM.idle=0});addEventListener('pointerdown',e=>{const p=local(e);TM.fx=p.x;TM.fy=p.y;TM.idle=0},true);
+/* Bild, Mond mit Augen, Funken vom Schal */
+function menuDraw(d){const M=TM,c=M.c,x=M.x,q=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*q)||c.height!==Math.round(H*q)){c.width=Math.round(W*q);c.height=Math.round(H*q)}M.t+=d;M.idle+=d;const t=M.t,I=M.img;x.setTransform(q,0,0,q,0,0);x.fillStyle='#081210';x.fillRect(0,0,W,H);if(!I.complete||!I.naturalWidth)return;
+ const iw=I.naturalWidth,ih=I.naturalHeight,s=Math.max(W*1.03/iw,H*1.03/ih),hw=iw*s,hh=ih*s;M.sx+=(((M.fx??W/2)/W-.5)-M.sx)*Math.min(1,d*2);
+ /* die Figur bleibt immer im Bild, auch wenn das Handy schmaler ist */const X0=lim(W*MENU.ax-iw*MENU.nx*s,W-hw,W*.2)-M.sx*4,Y0=lim((H-hh)*.62,H-hh,0);if(X0>0){/* links geht der Wald gespiegelt weiter */x.save();x.translate(X0+1,0);x.scale(-1,1);x.drawImage(I,0,Y0,hw,hh);x.restore()}x.drawImage(I,X0,Y0,hw,hh);
+ const nx=X0+MENU.nx*hw,ny=Y0+MENU.ny*hh;
+ /* Mond */const R_=Math.min(H*.235,W*.13),mx=lim(X0+MENU.mx*hw,W*.6,W-R_*1.45)+M.sx*7,my=Math.max(R_*1.25,Y0+MENU.my*hh)+Math.sin(t*.3)*3;
+ const want=M.mood||(M.idle>14?3:M.idle>7?2:1);if(want!==M.f){M.g=M.f;M.f=want;M.o=0}M.o=Math.min(1,M.o+d*1.8);if(t>M.bl)M.bl=t+2.5+Math.random()*5;const blink=M.bl-t<.13;
+ if(IMG.fx2&&IMG.fx){const gl=x.createRadialGradient(mx,my,R_*.8,mx,my,R_*2.6);gl.addColorStop(0,'rgba(222,236,214,.17)');gl.addColorStop(1,'rgba(222,236,214,0)');x.fillStyle=gl;x.fillRect(mx-R_*2.6,my-R_*2.6,R_*5.2,R_*5.2);
+  const tx=(M.fx??nx)-mx,ty=(M.fy??ny)-my,D=Math.hypot(tx,ty)||1,k=Math.min(1,d*6);M.px+=(tx/D*Math.min(1,D/(R_*1.2))-M.px)*k;M.py+=(ty/D*Math.min(1,D/(R_*1.2))-M.py)*k;x.save();x.translate(mx,my);x.rotate(M.px*.05);
+  const face=(n,a)=>{const m=FR.fx2['m'+n],w=R_*2.04;x.globalAlpha=a;x.drawImage(IMG.fx2,m[0],m[1],m[2],m[3],-w/2,-w/2,w,w);x.globalAlpha=1},eyes=(n,a)=>{if(!n)return;const E=EYE[n],m=FR.fx.pup;x.globalAlpha=a;for(const i of[0,2]){const r=E[4]*R_,ry=n===2?r*.62:r;x.drawImage(IMG.fx,m[0],m[1],m[2],m[3],(E[i]+M.px*.07)*R_-r,(E[i+1]+M.py*E[5]*.8)*R_-ry,r*2,ry*2)}x.globalAlpha=1};
+  if(blink)face(0,1);else{if(M.o<1){face(M.g,1);eyes(M.g,1-M.o)}face(M.f,M.o);eyes(M.f,M.o)}x.restore()}
+ /* Schal glimmt, Funken steigen */const fl=.8+Math.sin(t*9)*.1+Math.sin(t*23)*.06,fg_=x.createRadialGradient(nx,ny,2,nx,ny,H*.3);fg_.addColorStop(0,`rgba(255,150,50,${.30*fl})`);fg_.addColorStop(1,'rgba(255,120,30,0)');x.globalCompositeOperation='lighter';x.fillStyle=fg_;x.fillRect(nx-H*.3,ny-H*.3,H*.6,H*.6);
+ if(M.sp.length<26&&Math.random()<d*11)M.sp.push({x:nx-Math.random()*H*.14,y:ny+(Math.random()-.5)*H*.05,vx:-14-Math.random()*30,vy:-10-Math.random()*24,l:2.4,s:1+Math.random()*1.7});for(const p of M.sp){p.l-=d;p.x+=p.vx*d+Math.sin(t*3+p.y*.05)*.3;p.y+=p.vy*d;x.globalAlpha=Math.max(0,Math.min(1,p.l*.8));x.fillStyle=p.l>1.2?'#ffc25a':'#ff7a2a';x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}M.sp=M.sp.filter(p=>p.l>0);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
 function start(room,fresh){$('title').hidden=$('menu').hidden=panel.hidden=true;letGo();enter(room,fresh);fade=1;playing=true;tSave=time=0;musicMode('calm')}
 let tSave=0;function saveTime(){if(ROOM==='level'&&playing===false&&time>0){SAVE.time+=time;time=0;saveNow()}}
 function toggleMenu(){if(!$('title').hidden||ended)return;if(!panel.hidden){panel.hidden=true;$('menu').hidden=false;return}const m=$('menu');m.hidden=!m.hidden;letGo();if(m.hidden)return;m.innerHTML='<h2>Pause</h2>';const s=document.createElement('p');s.className='sub';s.textContent=ROOM==='level'?`Zeit ${fmt(SAVE.time+time)}   Tode ${SAVE.deaths}   Geheimnisse ${secrets()} von 3`:LV.areas[0].n;m.appendChild(s);const b=document.createElement('div');b.className='btns';m.appendChild(b);
- btn(b,'Weiter',toggleMenu,1);btn(b,ROOM==='level'?'Zurück zur Feuerschale':'Neu starten',()=>{m.hidden=true;if(ROOM==='level'){SAVE.deaths--;onDeath();fade=1}else start(ROOM)});btn(b,mute?'Ton an':'Ton aus',e=>{mute=!mute;if(master)master.gain.value=mute?0:1;m.hidden=true;toggleMenu()});btn(b,'Einstellungen',()=>{m.hidden=true;settings()});btn(b,'Zum Titel',()=>{SAVE.time+=ROOM==='level'?time:0;time=0;saveNow();toTitle()})}
-function settings(){const from=$('title').hidden;panel.innerHTML='<h2>Einstellungen</h2><div class="btns"></div>';const b=panel.lastChild;btn(b,'Fertig',()=>{panel.hidden=true;if(from){$('menu').hidden=true;toggleMenu()}},1);btn(b,'Bewegung auf Standard',()=>{C={...DEF};store('glut5-cfg',C);settings()});
+ btn(b,'Weiter',toggleMenu,1);btn(b,ROOM==='level'?'Zurück zur Feuerschale':'Neu starten',()=>{m.hidden=true;if(ROOM==='level'){SAVE.deaths--;onDeath();fade=1}else start(ROOM)});btn(b,mute?'Ton an':'Ton aus',e=>{setMute(!mute);m.hidden=true;toggleMenu()});btn(b,'Einstellungen',()=>{m.hidden=true;settings()});btn(b,'Zum Titel',()=>{SAVE.time+=ROOM==='level'?time:0;time=0;saveNow();toTitle()})}
+function setMute(v){mute=v;store('glut-mute',mute);if(master)master.gain.value=mute?0:1}
+function settings(){const from=$('title').hidden;panel.innerHTML='<h2>Einstellungen</h2><div class="btns"></div>';const b=panel.lastChild;const tn=()=>'Ton: '+(mute?'aus':'an');btn(b,'Fertig',()=>{panel.hidden=true;if(from){$('menu').hidden=true;toggleMenu()}},1);btn(b,'Bewegung auf Standard',()=>{C={...DEF};store('glut5-cfg',C);settings()});
  const row=(n,v,a,z,s,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${n}<b>${v}</b></span><input type="range" aria-label="${n}" min="${a}" max="${z}" step="${s}" value="${v}">`;d.querySelector('input').oninput=e=>{d.querySelector('b').textContent=e.target.value;f(+e.target.value)};panel.appendChild(d)};
+ {const q=btn(b,tn(),()=>{setMute(!mute);q.textContent=tn()});b.insertBefore(q,b.children[1])}
  row('Musik',OPT.music,0,100,5,v=>{OPT.music=v;store('glut-opt5',OPT);if(mus)mus.gain.value=v/100*.8});row('Helligkeit',OPT.light,60,150,5,v=>{OPT.light=v;dirty=true;store('glut-opt5',OPT)});row('Bildwackeln',OPT.shake,0,100,5,v=>{OPT.shake=v;store('glut-opt5',OPT)});
  const c=document.createElement('div');c.className='btns';panel.appendChild(c);const tg=(k,n)=>{const q=btn(c,'',()=>{OPT[k]=!OPT[k];store('glut-opt5',OPT);q.textContent=n+(OPT[k]?': an':': aus')});q.textContent=n+(OPT[k]?': an':': aus')};tg('calm','Weniger Blitzen');tg('vib','Vibration');tg('fps','Bilder pro Sekunde');
  for(const[k,[n,a,z,s]]of Object.entries(NAMES))row(n,C[k],a,z,s,v=>{C[k]=v;store('glut5-cfg',C)});panel.hidden=false}
@@ -83,7 +110,7 @@ function musicTick(){if(!ac||ac.state!=='running'||OPT.music<=0)return;if(mNext<
   else{const T=TUNES[Math.floor(s/64)%3],n=T[s%32],bar=Math.floor(s/32)%3;if(n!=null&&bar!==2&&Math.random()<.9)pluck(N(n+(bar?0:0)),mNext,.05+Math.random()*.018);if(s%32===0)pluck(N(-12),mNext,.055,4);if(s%32===16&&bar)pluck(N(-5-12+(bar===2?2:0)),mNext,.04,4);mNext+=.36}}}
 /* ---------- Schleife ---------- */
 let waitT=0,fpsN=0,fpsT=0,fpsV=0;let last=performance.now(),acc=0,slowN=0;
-function frame(now){requestAnimationFrame(frame);const raw=now-last;fpsN++;if(now-fpsT>500){fpsV=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now}const d=Math.min(.05,raw/1000);last=now;musicTick();if(playing&&!open()&&!window.__manual)watch(raw);
+function frame(now){requestAnimationFrame(frame);if(!$('title').hidden)menuDraw(Math.min(.05,Math.max(0,(now-last)/1000)));const raw=now-last;fpsN++;if(now-fpsT>500){fpsV=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now}const d=Math.min(.05,raw/1000);last=now;musicTick();if(playing&&!open()&&!window.__manual)watch(raw);
  if(playing&&!window.__manual&&!ART.ready()&&(waitT+=d)<12){fade=1;acc=0;ART.stream()}else if(!window.__manual&&H<=W&&playing&&!open()){waitT=0;if(talk.on)talk.t+=d;fade=Math.max(0,fade-d*1.6);acc+=realTime(d);while(acc>=1/120){readInput();step(1/120);fx(1/120);acc-=1/120}}
  else if(!window.__manual)acc=0;
  alpha=window.__manual?1:Math.min(1,acc*120);if(LV&&$('title').hidden){if(!window.__manual)camera(d);if(!open()||dirty||window.__manual){dirty=false;draw()}if(!open())dirty=true}}
