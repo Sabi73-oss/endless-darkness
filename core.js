@@ -79,7 +79,7 @@ function startAttack(dir,cancel){
  if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=880;P.vx=0;P.dash=0;P.jumping=false;P.combo=0;snd(420,90,.22,'sawtooth',.05);return}
  if(!dir||dir==='down')dir=autoDir();P.adir=dir;
  if(dir==='side'){P.combo=P.comboT>0&&!soft?P.combo%3+1:1;if(I.x)P.face=P.wall?-P.wall:I.x}else P.combo=0;
- const big=P.combo===3;P.atk=big?.24:.19;P.atkCd=big?.5:.3;P.comboT=P.atkCd+.28;
+ const big=P.combo===3;if(big&&SAVE.lflame)flameHit();P.atk=big?.24:.19;P.atkCd=big?.5:.3;P.comboT=P.atkCd+.28;
  swish(big?.8:1.1+P.combo*.08)}
 function atkRect(){if(P.adir==='spin')return R(P.x-62,P.y-34,146,92);if(P.adir==='up')return R(P.x-20,P.y-58,62,62);if(P.adir==='down')return R(P.x-20,P.y+P.h-14,62,56);if(P.slam)return R(P.x-14,P.y+8,50,52);
  const L=P.combo===3?74:62;return R(P.face>0?P.x+4:P.x+P.w-4-L,P.y-16,L,54)}
@@ -165,7 +165,7 @@ function fx(dt){P.sqv+=((1-P.sq)*620-P.sqv*30)*dt;P.sq+=P.sqv*dt;if(Math.abs(P.s
  for(let i=1;i<scarf.length;i++){const s=scarf[i],vx=(s.x-s.px)*.84,vy=(s.y-s.py)*.84;s.px=s.x;s.py=s.y;const k=i/scarf.length;
   s.x+=vx-f*(34+16*gust)*dt*(1.2-k*.4);s.y+=vy+((P.hasDash?16-46*k:58)*dt)+Math.sin(t*8.5-i*.62)*.24*k*(P.hasDash?1:.3);
   if(P.ground&&s.y>P.y+P.h-2-k*3)s.y=P.y+P.h-2-k*3;
-  const q=scarf[i-1];let dx=s.x-q.x,dy=s.y-q.y,d=Math.hypot(dx,dy)||1;const L=5.9;s.x=q.x+dx/d*L;s.y=q.y+dy/d*L}
+  const q=scarf[i-1];let dx=s.x-q.x,dy=s.y-q.y,d=Math.hypot(dx,dy)||1;const L=SAVE.lflame?7.3:5.9;s.x=q.x+dx/d*L;s.y=q.y+dy/d*L}
  /* nicht einknicken */
  for(let i=2;i<scarf.length;i++){const a=scarf[i-2],b=scarf[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<9){b.x=a.x+dx/d*9;b.y=a.y+dy/d*9}}
  if(P.hasDash&&!P.dead&&Math.random()<.2){const s=scarf[9+Math.random()*7|0];parts.push({x:s.x,y:s.y,vx:-f*20-10,vy:-30-Math.random()*30,l:.7,m:.7,c:Math.random()<.5?'#ffb347':'#ff6a1a',s:2,g:-20})}}
