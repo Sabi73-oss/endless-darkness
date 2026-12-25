@@ -50,12 +50,17 @@ const ART={
  /* gezeichneter Sichelbogen */
  slash(back){const a=P.atkAge;if(P.warm>0)return;const x=ix()+11,y=iy()+18;
   if(!!back!==(P.slam||P.adir==='spin'&&back===1&&P.atk>0))return;
-  if(P.slam){g.save();g.translate(x,y+16);g.globalAlpha=.75;for(const[c,w]of[['#ff8a2a',13],['#ffe6b8',6]]){g.fillStyle=c;g.beginPath();g.moveTo(-w,-4);g.quadraticCurveTo(-w*.4,-50,0,-86);g.quadraticCurveTo(w*.4,-50,w,-4);g.quadraticCurveTo(0,22,-w,-4);g.fill()}g.restore();return}
+  if(P.slam){g.save();g.translate(x,y+16);g.globalAlpha=.92;for(const[c,w,o]of[['#170b07',18,6],['#f0641c',14,0],['#ffb347',9,-14],['#fff3d6',4.5,-30]]){const v=Math.sin(time*38)*4;g.fillStyle=c;g.beginPath();g.moveTo(-w,-2);g.quadraticCurveTo(-w*1.1,-34,-w*.5+v*.4,-58-o*.6);g.quadraticCurveTo(-w*.35,-40,-w*.18,-44);g.quadraticCurveTo(-w*.2,-70,v,-94-o);g.quadraticCurveTo(w*.3,-66,w*.24,-42);g.quadraticCurveTo(w*.42,-40,w*.62+v*.3,-52-o*.5);g.quadraticCurveTo(w*1.1,-28,w,-2);g.quadraticCurveTo(0,22+o*.4,-w,-2);g.fill()}g.restore();return}
   if(!(P.atk>-.06)||P.adir==='spin'&&P.atk<=0)return;const T=.17,k=lim((a-.045)/T,0,1);if(k<=0||k>=1&&P.adir!=='spin')return;const big=P.combo===3;g.save();g.translate(x,y);
   if(P.adir==='spin'){g.scale(1,.42);const r=66,q=lim(a/.34,0,1);for(const[c,w,o]of[['#ff6a1a',22,0],['#ffb347',13,.15],['#fff0c8',5,.3]]){g.globalAlpha=(1-q)*.95;g.strokeStyle=c;g.lineWidth=w*(1-q*.6);const A0=q*13-3.6+o,A1=q*13;for(let n=0;n<18;n++){const u=A0+(A1-A0)*n/18,v=A0+(A1-A0)*(n+1)/18+.02;if((Math.sin((u+v)/2)<0)!==!!back)continue;g.beginPath();g.arc(0,8,r+q*16,u,v);g.stroke()}}g.restore();return}
   if(P.ground){g.beginPath();g.rect(-120,-160,240,160+26);g.clip()}g.scale(P.face,1);if(P.adir==='up')g.rotate(-1.5);else if(P.adir==='down')g.rotate(1.5);const rev=P.combo===2;if(rev)g.scale(1,-1);const r=big?66:P.adir==='side'?55:52,a0=-1.55,a1=1.05,h=a0+(a1-a0)*Math.min(1,k*2.6),tl=Math.min(h-.06,a0+(a1-a0)*Math.max(0,k*1.9-.7));
-  g.globalAlpha=k<.45?1:1-(k-.45)/.55;const cr=(R0,th,c)=>{g.fillStyle=c;g.beginPath();g.arc(2,0,R0,tl,h);const n=10;for(let i=n;i>=0;i--){const q=tl+(h-tl)*i/n,rr=R0-th*Math.sin(Math.PI*Math.pow(i/n,.65));g.lineTo(2+Math.cos(q)*rr,Math.sin(q)*rr)}g.fill()};
-  cr(r+3.5,big?29:21,'rgba(26,12,14,.55)');cr(r+2,big?25:18,big?'rgba(255,122,34,.75)':'rgba(214,150,110,.42)');cr(r,big?15:11,'#fff3dc');g.restore()},
+  g.globalAlpha=k<.45?1:1-(k-.45)/.55;
+  /* Klinge: Tinte aussen, Feuer, heller Kern; das Ende franst in Flammenzungen aus */
+  const n=34,cr=(R0,th,c,ro,sh=0)=>{const T0=tl+sh,H0=h+sh;g.fillStyle=c;g.beginPath();for(let i=0;i<=n;i++){const u=i/n,q=T0+(H0-T0)*u;g[i?'lineTo':'moveTo'](2+Math.cos(q)*R0,Math.sin(q)*R0)}for(let i=n;i>=0;i--){const u=i/n,q=T0+(H0-T0)*u,z=th*Math.sin(Math.PI*Math.pow(u,.62)),w=u*5.2%1,rr=R0-z-(ro&&u<.96?ro*(1-u)*Math.pow(w,1.8)*Math.min(1,u*6):0);g.lineTo(2+Math.cos(q)*rr,Math.sin(q)*rr)}g.fill()};
+  const fire=big||SAVE.lflame;
+  if(big){const G_=g.globalAlpha;g.globalAlpha=G_*.75;cr(r-14,15,'rgba(20,9,6,.8)',15,-.34);cr(r-16,10,'#d8501a',13,-.34);g.globalAlpha=G_}
+  cr(r+4,big?29:20,'rgba(16,9,7,.86)',big?21:13);cr(r+1.5,big?24:15,fire?'#f0641c':'#a9643c',big?19:12);cr(r,big?17:10.5,fire?'#ffb347':'#e6c08e',big?11:7);cr(r-1.2,big?8.5:6.5,'#fff6df',0);
+  /* Kerben im Schweif */g.lineCap='round';g.strokeStyle='rgba(22,9,5,.75)';for(let i=0;i<(big?5:3);i++){const u=.12+i*.13,q=tl+(h-tl)*u,R1=r-4-i*3.2,R2=R1;g.lineWidth=1.5;g.beginPath();g.arc(2,0,R1,q,Math.min(h,q+(h-tl)*.24));g.stroke()}g.restore()},
  foe(e,t){if(Math.abs(e.x-cam.x)>VW/2+130||!IMG[e.k])return;let f,rot=0,sx=1,sy=1,oy=0,a=1,x=e.x;const W=e.st==='wind'?1-e.t/e.K.wind:0;
   if(e.k==='crawler'){f='w'+(Math.floor(e.walk/9)%4);if(e.st==='die'){const q=.75-e.t;rot=-Math.min(3,q*9);oy=-Math.sin(Math.min(1,q*2)*3.1)*20-8;a=lim(e.t*3,0,1)}if(e.st==='flinch')rot=-.12;if(e.st==='wind'){f='w0';rot=-.42*ease(W*2.4);oy=-3*ease(W*2.4);if(W>.3)x+=Math.sin(t*75)*1.1}if(e.st==='hit'){f='w'+(Math.floor(t*22)%4);sx=1.12;sy=.92}if(e.st==='rest'){f='w3';sy=.86+Math.sin(t*13)*.05}}
   else if(e.st==='die'){f='die';const q=.75-e.t;rot=-Math.min(1.35,q*q*9);oy=-15*Math.min(1,q*q*7);a=lim(e.t*2.6,0,1)}

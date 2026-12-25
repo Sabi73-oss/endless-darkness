@@ -38,7 +38,7 @@ let liftB=0,liftT=-1e9;function btns(){const n=performance.now();if(n-liftT>700)
 function btnsAt(u,H){return{jump:{x:W-72*u,y:H-78*u,r:48*u},dash:{x:W-178*u,y:H-52*u,r:37*u},atk:{x:W-84*u,y:H-190*u,r:43*u}}}
 const pauseR=()=>R(W-58,8,48,44),hit=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 const dives=new Map();
-function dive(e){const m=dives.get(e.pointerId);if(!m)return;const p=local(e),t=performance.now();m.h.push([t,p.x,p.y]);while(m.h.length>1&&t-m.h[0][0]>220)m.h.shift();
+function dive(e){const m=dives.get(e.pointerId);if(!m)return;const p=local(e),t=performance.now();m.h.push([t,p.x,p.y]);while(m.h.length>1&&t-m.h[0][0]>300)m.h.shift();
  if(P.ground){m.done=false;return}if(m.done||!playing||P.slam)return;
  let y0=m.h[0];for(const q of m.h)if(q[2]<y0[2])y0=q;const dy=p.y-y0[2],dx=Math.abs(p.x-y0[1]);
  if(dy>(m.left?44:24)&&dy>dx*1.2){m.done=true;if(pend&&pend.id===e.pointerId)pend.dir='down';fire('down',true)}}

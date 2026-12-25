@@ -48,6 +48,28 @@ button:active{background:#d4632a}
 #menu,#panel{z-index:6}#panel{background:rgba(6,14,12,.95);overflow:auto;justify-content:flex-start;touch-action:pan-y}
 .row{max-width:460px}.row span{display:flex;justify-content:space-between;font-size:14px}
 input[type=range]{width:100%;accent-color:#ff8a2a;height:26px}
+h3{font:400 21px/1.1 Fell,Georgia,serif;color:#e8bd7c;margin-bottom:8px}
+#menu.side{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;padding:12px max(30px,6.5%);background:linear-gradient(90deg,rgba(4,10,9,.95),rgba(4,10,9,.84) 34%,rgba(4,10,9,.62))}
+#menu.mid{align-items:center;text-align:center;background:rgba(5,12,10,.86)}
+#menu h2{font-size:clamp(34px,11vh,52px)}#menu h2.big{font-size:clamp(32px,10.5vh,48px)}
+#menu.side .sub{margin:5px 0 clamp(4px,2.4vh,14px)}
+.col{min-width:0}.list .nav{white-space:nowrap}.right{flex:0 1 420px}.right h3{text-align:center;margin-bottom:12px}
+.list{display:flex;flex-direction:column;align-items:flex-start}
+.flames{display:flex;gap:14px;justify-content:center}.fl{width:126px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.fl canvas{width:clamp(74px,25vh,104px);height:auto}.fl b{font:400 18px/1.15 Fell,Georgia,serif;color:#84917f;margin-top:5px}.fl.on b{color:#ffdca8}.fl small{font-size:13px;line-height:1.25;color:#8d9a87;margin-top:2px}.fl.on small{color:#cdd6c1}
+button.wood{position:relative;font:400 21px/1 Fell,Georgia,serif;color:#ffe9c6;background:repeating-linear-gradient(174deg,rgba(0,0,0,0) 0 5px,rgba(12,5,2,.34) 5px 6.5px),linear-gradient(#6b3f22,#40230f);border:2px solid #c39a5c;border-radius:3px;box-shadow:0 0 0 3px #0a0f0c,inset 0 0 0 2px rgba(16,8,4,.6);padding:9px 26px 11px;text-shadow:0 2px 0 #1c0d05}
+button.wood.small{font-size:18px;margin:10px 3px 14px}button.wood:active{background:linear-gradient(#b9571c,#7a3110)}
+#panel{padding-top:0;gap:0}.head{position:sticky!important;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;margin:0 -10px;padding:12px 14px 10px;background:linear-gradient(#060e0c 78%,rgba(6,14,12,0))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;padding-bottom:20px}@media(max-width:620px){.grid{grid-template-columns:1fr}#menu.side{flex-direction:column;align-items:flex-start;justify-content:center}.right{flex:none;align-self:center}}
+#app.rot .grid{grid-template-columns:1fr 1fr}#app.rot #menu.side{flex-direction:row;align-items:center;justify-content:space-between}
+.grid .row{display:block;max-width:none;padding:5px 0}.row span{font-size:15px;color:#e4dcc8}.row b{color:#ffc27a;font-weight:400}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:30px;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:2px;border:2px solid #0a0f0c;box-shadow:0 0 0 1px #8d8059;background:linear-gradient(90deg,#d4611c,#ffb04e) 0/var(--p,50%) 100% no-repeat,#14211c}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;margin-top:-7px;background:#ffd48a;border:3px solid #1a0c06;box-shadow:0 0 0 1.5px #c39a5c,0 0 14px 3px rgba(255,120,30,.55);border-radius:50% 0 50% 50%;transform:rotate(-45deg)}
+input[type=range]::-moz-range-track{height:7px;background:#14211c;border:1px solid #8d8059}input[type=range]::-moz-range-progress{height:7px;background:#ff8a2a}input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#ffd48a;border:2px solid #1a0c06}
+.tog{width:100%;display:flex;justify-content:space-between;align-items:center;background:none!important;border:0;padding:4px 2px;font:15px Georgia,serif;color:#e4dcc8;text-align:left}
+.tog i{width:46px;height:20px;border:2px solid #0a0f0c;box-shadow:0 0 0 1px #8d8059;background:#14211c;border-radius:2px;position:relative;transition:background .15s}.tog i::after{content:'';position:absolute;left:3px;top:1.5px;width:13px;height:13px;background:#77806f;border-radius:50% 0 50% 50%;transform:rotate(-45deg);transition:left .15s,background .15s}
+.tog[aria-pressed=true] i{background:#8a3a12}.tog[aria-pressed=true] i::after{left:26px;background:#ffd48a;box-shadow:0 0 10px 2px rgba(255,140,40,.7)}
 #app.rot #panel{touch-action:pan-x}#app.rot input{touch-action:none}
 </style>
 </head>
@@ -64,6 +86,7 @@ input[type=range]{width:100%;accent-color:#ff8a2a;height:26px}
 <script src="foes.js"></script>
 <script src="boss.js"></script>
 <script src="art.js"></script>
+<script src="ui.js"></script>
 <script src="main.js"></script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!playing)location.reload()})</script>
 </body>
