@@ -116,3 +116,8 @@ function frame(now){requestAnimationFrame(frame);if(!$('title').hidden)menuDraw(
  alpha=window.__manual?1:Math.min(1,acc*120);if(LV&&$('title').hidden){if(!window.__manual)camera(d);if(!open()||dirty||window.__manual){dirty=false;draw()}if(!open())dirty=true}}
 addEventListener('load',()=>{size();enter('level');toTitle();requestAnimationFrame(frame)});
 window.__t={P,I,C};
+
+/* Vollbild beim Tippen, damit keine Leiste des Handys ueber dem Spiel steht */
+let fsT=-1e9;function full(e){const d=document;if(e.pointerType!=='touch'||d.fullscreenElement||!d.fullscreenEnabled||self!==top)return;const n=performance.now();if(n-fsT<2500||Math.min(innerWidth,innerHeight)>=Math.min(screen.width,screen.height)-2)return;fsT=n;
+ try{d.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(x){}}
+addEventListener('pointerup',full,true);

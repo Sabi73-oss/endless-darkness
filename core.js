@@ -37,7 +37,13 @@ function local(e){return rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y
 let liftB=0,liftT=-1e9;function btns(){const n=performance.now();if(n-liftT>700){liftT=n;const f=document.querySelector('iframe');liftB=f&&f.offsetHeight>0&&!rot?54:0}const u=Math.min(1,H/380),H0=H;return btnsAt(u,H0-liftB)}
 function btnsAt(u,H){return{jump:{x:W-72*u,y:H-78*u,r:48*u},dash:{x:W-178*u,y:H-52*u,r:37*u},atk:{x:W-84*u,y:H-190*u,r:43*u}}}
 const pauseR=()=>R(W-58,8,48,44),hit=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
-cv.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const p=local(e);
+const dives=new Map();
+function dive(e){const m=dives.get(e.pointerId);if(!m)return;const p=local(e),t=performance.now();m.h.push([t,p.x,p.y]);while(m.h.length>1&&t-m.h[0][0]>220)m.h.shift();
+ if(P.ground){m.done=false;return}if(m.done||!playing||P.slam)return;
+ let y0=m.h[0];for(const q of m.h)if(q[2]<y0[2])y0=q;const dy=p.y-y0[2],dx=Math.abs(p.x-y0[1]);
+ if(dy>(m.left?44:24)&&dy>dx*1.2){m.done=true;if(pend&&pend.id===e.pointerId)pend.dir='down';fire('down',true)}}
+cv.addEventListener('pointermove',dive);for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(ev==='pointerup')dive(e);dives.delete(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const p=local(e);dives.set(e.pointerId,{left:p.x<W*.45,done:false,h:[[performance.now(),p.x,p.y]]});
  if(H>W){wantRot=true;size();return}
  if(hit(p,pauseR())){toggleMenu();return}
  if(talk.on){talkNext();return}
@@ -67,8 +73,8 @@ let atkId=0,hitSet=new Set();
 function autoDir(){const px=P.x+11,py=P.y+20;for(const b of hurtBoxes()){const dx=Math.max(b.x-px,px-b.x-b.w,0),top=b.y-py,bot=py-(b.y+b.h);if(!P.ground&&dx<22&&top>8&&top<90)return'down';if(dx<14&&bot>18&&bot<70)return'up'}return'side'}
 function startAttack(dir,cancel){
  if(P.slam||P.dead||P.gone)return;
- const soft=cancel&&P.atkCd>.1&&P.atkAge<.2;
- if(P.atkCd>0&&!soft){if(dir||P.atkCd<.2)P.q=dir||'auto';return}
+ const fall=dir==='down'&&!P.ground,soft=!fall&&cancel&&P.atkCd>.1&&P.atkAge<.2;
+ if(P.atkCd>0&&!soft&&!(fall&&P.adir!=='slam')){if(dir||P.atkCd<.2)P.q=dir||'auto';return}
  P.q='';atkId++;if(!soft)hitSet=new Set();P.atkAge=0;P.warm=.05;
  if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=880;P.vx=0;P.dash=0;P.jumping=false;P.combo=0;snd(420,90,.22,'sawtooth',.05);return}
  if(!dir||dir==='down')dir=autoDir();P.adir=dir;
@@ -122,7 +128,7 @@ function step(dt){
  if(SAVE.skill&&I.hold&&P.hasDash&&!P.slam&&P.dash<=0){P.chg+=dt;if(P.chg>=.62&&P.chg-dt<.62){snd(300,900,.2,'sine',.06);buzz(10);dust(P.x+11,P.y+15,10,'#ffc04a',120,.4,-80)}}
  if(I.rel||!I.hold){if(P.chg>=.62&&P.hasDash){atkId++;hitSet=new Set();P.adir='spin';P.combo=0;P.atk=.34;P.atkCd=.55;P.warm=.03;P.atkAge=0;P.charge=0;P.hasDash=false;P.vy=Math.min(P.vy,-80);addTrauma(.25);swish(.6);snd(180,60,.3,'sawtooth',.07);for(let i=0;i<22;i++){const a=i/22*6.28;parts.push({x:P.x+11+Math.cos(a)*40,y:P.y+18+Math.sin(a)*22,vx:Math.cos(a)*180,vy:Math.sin(a)*90,l:.4,m:.4,c:i%2?'#ffb347':'#ff6a1a',s:4,g:0})}}P.chg=0}
  I.rel=false;
- if(I.atkP&&!interact()){startAttack(I.atkDir,I.atkCancel)}I.atkDir='';I.atkCancel=false;
+ if(I.atkP&&(I.atkDir==='down'&&!P.ground||!interact())){startAttack(I.atkDir,I.atkCancel)}I.atkDir='';I.atkCancel=false;
  if(P.q&&P.atkCd<=0)startAttack(P.q==='auto'?'':P.q);
  if(P.buf>0&&!P.ground&&P.coy<=0&&P.wcoy<=0&&P.lock<=0){const w=P.vx>40&&touching(13)?1:P.vx<-40&&touching(-13)?-1:0;if(w){P.wcoy=.02;P.wdir=w}}
  if(P.buf>0&&P.stuck<=0&&!P.homing){
