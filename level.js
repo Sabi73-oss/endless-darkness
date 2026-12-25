@@ -20,12 +20,12 @@ function buildLevel(){LV=blank();X=0;Y=400;sol(-600,-900,600,2400);
  /* --- Moorrand --- */
  LV.areas.push({x:-600,n:'Moorrand',amb:[176,160,184],bg:0});
  dec('birch',60,400,330);dec('hut',330,400,215,0,'h');dec('lantern',560,400,120);dec('reeds',700,400,80,0,'f');
- LV.hints.push([215,205,'Kurz tippen springt niedrig, halten springt hoch']);
+ 
  E(420);up(48);E(150);down(48);E(190);thornPit(120);
  dec('graves',X+120,Y,64);dec('birch',X+330,Y,290,1);E(400);foe('crawler',X-180,Y);
  up(80);E(260);dec('lantern',X-60,Y,116,1);up(80);E(240);foe('crawler',X-80,Y,{zl:50});dec('face',X-190,Y,300);
  {const wx=X;skip(170);LV.waters.push(R(wx,Y+110,170,900));sol(wx,Y+240,170,BOT-Y-240)}
- LV.hints.push([X+190,Y-250,'Hol erst aus, wenn er zugeschlagen hat']);
+ 
  dec('hut',X+300,Y,220,1,'h');dec('reeds',X+130,Y,76,0,'f');foe('drowned',X+470,Y,{sleep:1,f:-1});E(560);
  /* Geheimnis 1: Hoehle in der Grubenwand */
  LV.backs.push({x:X,y:Y+100,w:340,h:150,e:1});
@@ -38,7 +38,7 @@ function buildLevel(){LV=blank();X=0;Y=400;sol(-600,-900,600,2400);
  /* --- Versunkenes Dorf --- */
  LV.areas.push({x:X-40,n:'Versunkenes Dorf',amb:[158,158,184],bg:0});
  E(340);ent('npc',X-120,Y,{id:0,f:0});dec('lantern',X-250,Y,118);dec('boat',X+120,Y+128,78);
- const w0=X;LV.hints.push([X+60,Y-150,'Ein Wisch nach oben schlägt über deinen Kopf']);dec('house',X+700,Y,150,0,'h');dec('house',X+1500,Y,170,1,'h');dec('house',X+2500,Y,150,0,'h');dec('house',X+3300,Y,165,1,'h');pier(360);dec('house',X-6,Y+112,190);skip(120);pier(230);foe('crawler',X-70,Y,{zl:55});skip(130);crumble(92);skip(62);crumble(92);skip(76);
+ const w0=X;dec('house',X+700,Y,150,0,'h');dec('house',X+1500,Y,170,1,'h');dec('house',X+2500,Y,150,0,'h');dec('house',X+3300,Y,165,1,'h');pier(360);dec('house',X-6,Y+112,190);skip(120);pier(230);foe('crawler',X-70,Y,{zl:55});skip(130);crumble(92);skip(62);crumble(92);skip(76);
  dec('house',X+105,Y+96,200,1);up(66);pier(210,'roof');down(66);skip(96);pier(480);foe('witch',X-150,Y);dec('lantern',X-440,Y,110);dec('house',X+20,Y+118,180);skip(116);
  /* Insel mit Feuerschale und verschlossenem Tor */
  const ix0=X;E(600);LV.waters.push(R(w0,Y+96,ix0-w0,900));foe('drowned',X-430,Y,{zr:70});shrine(X-190,Y);dec('hut',X-440,Y,205,0,'h');dec('lantern',X-250,Y,116,1);
@@ -53,13 +53,13 @@ function buildLevel(){LV=blank();X=0;Y=400;sol(-600,-900,600,2400);
  LV.areas.push({x:X-20,n:'Alte Birken',amb:[182,166,182],bg:0});
  dec('birch',X+90,Y,340);dec('face',X+390,Y,330);dec('birch',X+640,Y,350,1);dec('reeds',X+30,Y,84,0,'f');
  E(440);foe('drowned',X-170,Y);const gx=X;E(700);dec('birch',gx+130,Y,360,1);dec('birch',gx+430,Y,400);foe('crawler',gx+300,Y);
- LV.hints.push([gx+610,Y-185,'In der Luft nach unten wischen: Sturz']);
+ 
  plat(gx+180,Y-118,150,'branch');plat(gx+375,Y-228,150,'branch');plat(gx+588,Y-330,112,'branch');sol(gx+520,Y-650,44,250,'trunk');
  /* Geheimnis 2: der Glutwirbel, ueber zwei Irrlichter nach links */
  LV.wisps.push([gx+404,Y-740],[gx+206,Y-815]);plat(gx-70,Y-806,190,'branch');ent('skill',gx+10,Y-806);dec('lantern',gx+90,Y-806,96,1);
  up(560);E(560);shrine(X-330,Y);dec('birch',X-460,Y,320);dec('lantern',X-250,Y,116);dec('face',X-90,Y,330,1);
- const c0=X,yP=Y;skip(300);pier(230,'branch');foe('crawler',X-70,Y,{zl:60});LV.hints.push([c0-60,Y-190,'Dash trägt dich weit. Danach muss der Schal erst wieder brennen']);skip(130);crumble(96,'cbranch');skip(84);crumble(96,'cbranch');skip(96);pier(260,'branch');foe('witch',X-110,Y);
- LV.hints.push([X-60,Y-175,'Ein Dash zieht dich zum Irrlicht']);LV.wisps.push([X+150,Y-100],[X+330,Y-120],[X+505,Y-95]);skip(640);LV.waters.push(R(c0,Y+330,X-c0,900));
+ const c0=X,yP=Y;skip(300);pier(230,'branch');foe('crawler',X-70,Y,{zl:60});skip(130);crumble(96,'cbranch');skip(84);crumble(96,'cbranch');skip(96);pier(260,'branch');foe('witch',X-110,Y);
+ LV.wisps.push([X+150,Y-100],[X+330,Y-120],[X+505,Y-95]);skip(640);LV.waters.push(R(c0,Y+330,X-c0,900));
  for(let i=0;i<7;i++)dec(i%2?'birch':'face',c0+160+i*260,Y+360,560+i%3*40,i%2,'m');
  E(380);dec('birch',X-120,Y,310);dec('graves',X-250,Y,70);
  /* --- Friedhof --- */
@@ -144,7 +144,7 @@ function interact(){if(!canTalk||foes.some(f=>f.st!=='die'&&Math.abs(f.x-P.x)<15
  if(e.t==='npc'){const seen=e.said?1:0;e.said=1;e.n_=(e.n_??-1)+1;say('Fährfrau',LINES[e.id][Math.min(e.n_,2)]);return true}
  if(e.t==='lore'){snd(240,300,.5,'sine',.04);say(...LORE[e.i]);return true}
  if(e.t==='rune'){if(!e.read){e.read=1;SAVE.rune=true;saveNow();snd(300,600,.6,'sine',.06)}say('Runenstein',['Als die lange Nacht begann, zerfiel die Sonne in Flammen. Wer eine fand, wollte sie nie wieder hergeben.','Die größte hat jemand hier versteckt. Nicht vor dem Mond. Vor allen anderen.']);return true}
- if(e.t==='altar'){takeScarf(e);return true}if(e.t==='door'){finish();return true}return false}
+ if(e.t==='altar'){takeScarf(e);return true}return false}
 function finish(){if(ended)return;ended=.01;frozen=true;SAVE.done=ROOM==='level'||SAVE.done;saveNow();snd(300,900,1,'sine',.08);snd(450,1350,1.2,'sine',.05,.2)}
 /* ---------- Gegenstaende und Umgebung ---------- */
 let floaters=[],pick=null;
@@ -157,18 +157,18 @@ function worldStep(dt){
  /* Die Flamme meldet sich zu Beginn und nach dem Laternenmann */
  if(ROOM==='level'&&!window.__manual&&!talk.on&&!P.dead&&P.ground){if(!SAVE.intro&&P.x<400&&time>.9){SAVE.intro=1;saveNow();say('Die Flamme',['Laternen brennen noch, und Kerzen. Aber keine davon macht einen Morgen. Den hat der Mond verschluckt.','Ich bin das größte Stück, das von der Sonne übrig ist. Allein bin ich zu schwach für ihn.','Andere hüten auch noch Flammen von ihr. Hol sie mir. Dann holen wir den Tag zurück.'])}
   else if(SAVE.lflame&&!SAVE.after&&!bflame&&!frozen&&(!boss||boss.done)){SAVE.after=1;saveNow();say('Die Flamme',['Spürst du das? So warm waren wir lange nicht.','Der Mond hat es gesehen. Schau nicht hinauf, er will nur, dass du zweifelst.','Es gibt noch mehr von uns da draußen. Weiter.'])}}
- areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=3.4;if(ROOM==='level'||ROOM==='prolog')snd(220,330,1.4,'sine',.04)}}
+ areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=ROOM==='prolog'?0:3.4;if(ROOM==='level'||ROOM==='prolog')snd(220,330,1.4,'sine',.04)}}
  for(let i=0;i<3;i++)amb[i]+=(a.amb[i]*(1-.34*gloom)-amb[i])*Math.min(1,dt*(1.2+gloom));
  if(P.sit>0){P.sit-=dt;if(I.x||I.jumpP||I.dashP||I.atkP)P.sit=0}
  /* treibende Boote */
  for(const o of ows)if(o.mv){const m=o.mv,nx=(m.a+m.b)/2-Math.cos(time*m.w)*(m.b-m.a)/2,d=nx-o.x;o.x=nx;if(P.on===o&&P.ground&&!P.dead){P.x+=d;P.ox+=d}}
  /* morsche Planken */
  for(const o of ows)if(o.k[0]==='c'){if(!o.off&&!o.t&&P.on===o&&P.ground){o.t=.55;noise(.18,900,.07);snd(160,120,.2,'sawtooth',.02)}if(o.t>0){o.t-=dt;if(!o.off){o.sh=1;if(Math.random()<.2)dust(o.x+Math.random()*o.w,o.y+12,1,'#8a6a4a',50,.5)}if(o.t<=0){if(!o.off){o.off=true;o.t=2.6;dust(o.x+o.w/2,o.y+8,14,'#6a4e38',150,.8);noise(.2,700,.1)}else{o.off=false;o.t=0;o.sh=0}nearT=0}}}
- canTalk=nearest('npc',64)||(BARE&&nearest('altar',96))||nearest('rune',50)||nearest('lore',34)||(boss&&!boss.done||bflame?null:nearest('door',44));
+ canTalk=nearest('npc',64)||(BARE&&nearest('altar',66))||nearest('rune',50)||nearest('lore',34);doorStep();
  for(const e of LV.ents){if(e.sh>0)e.sh-=dt;const d=Math.abs(e.x-P.x-11),dy=Math.abs(e.y-P.y-P.h);
   if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(ROOM==='level'?e.i>cpNow:e.i>cpNow){cpNow=e.i;SAVE.cp=ROOM==='level'?e.i:SAVE.cp;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);snd(300,600,.5,'sine',.08);snd(450,900,.6,'sine',.06,.12);buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);snd(400,700,.3,'sine',.05)}}
   if((e.t==='heart'||e.t==='skill')&&!e.gone&&!P.dead&&d<34&&dy<60){e.gone=1;hitStop(.1);addTrauma(.3);dust(e.x,e.y-40,40,'#ffb347',220,1.1,-80);snd(260,520,.5,'sine',.1);snd(390,780,.7,'sine',.08,.15);snd(520,1040,.9,'sine',.07,.3);buzz(30);
-   if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Kleine Flamme',['Ein Splitter der Sonne, in Kohle gefangen. Du hast jetzt ein Leben mehr.'])}else{SAVE.skill=true;P.charge=1;say('Kleine Flamme',['Ein Splitter der Sonne. Er bringt dir den Glutwirbel bei.','Halte den Schlag gedrückt, bis der Schal auflodert, und lass dann los.','Der Wirbel trifft alles um dich herum, kostet aber die Glut für den nächsten Dash.'])}saveNow()}
+   if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Kleine Flamme',['Ein Splitter der Sonne, in Kohle gefangen. Du hast jetzt ein Leben mehr.'])}else{SAVE.skill=true;P.charge=1;say('Kleine Flamme',['Noch ein Splitter der Sonne. Er dreht sich in dir.','Halt ihn fest. Dann lass los.'])}saveNow()}
   if(e.t==='lever'&&!e.on&&d<50&&dy<60&&(P.atk>0||d<20)){e.on=1;SAVE.gate=true;saveNow();thud(.7);addTrauma(.3);snd(90,60,.8,'sawtooth',.05);for(const q of LV.ents)if(q.t==='gate'){q.open=.01}}
   if(e.t==='boards'&&!e.gone&&P.y+P.h>e.y&&P.y<e.y+e.h&&!P.dead){const q=P.x+22<=e.x+2?1:P.x>=e.x+e.w-2?-1:0;if(q&&(q>0?e.x-P.x-22:P.x-e.x-e.w)<5){if(P.dash>0&&P.face===q)smash(e);else if(I.x===q&&!(e.sh>0)){e.sh=.22;e.k_=(e.k_||0)+1;if(e.k_%3===1){noise(.08,700,.09);snd(120,90,.1,'sawtooth',.015)}dust(e.x+12-q*14,P.y+8+Math.random()*20,3,'#8a6a4a',60,.5)}}}
   if(e.t==='gate'&&e.open&&!e.gone){e.open+=dt*.9;if(e.open>=1){e.gone=1;e.s.off=true;nearT=0}}}
@@ -179,5 +179,5 @@ function worldStep(dt){
  if(ROOM==='level'&&!SAVE.heart&&Math.abs(P.x-2790)<620&&Math.random()<dt*7){const x=2700+Math.random()*70,u=Math.random();parts.push({x,y:440-u*150,vx:14+Math.random()*16,vy:-46-Math.random()*40,l:2.2,m:2.2,c:u<.5?'#ffb347':'#ff7a2a',s:2+Math.random()*2,g:-14})}
  foesStep(dt);if(boss)bossStep(dt);flameStep(dt);firesStep(dt);spukStep(dt);proStep(dt);
  if(ROOM==='arena'&&!P.dead&&!foes.length){arenaPause-=dt;if(arenaPause<=0){const w=WAVES[arenaWave%WAVES.length];arenaPause=1.2;const r=P.x<LV.x0+480;w.forEach((k,i)=>spawnFoe({k,x:LV.x0+(r?860-i*120:100+i*120),y:LV.gy,f:r?-1:1,rise:1}));arenaWave++}}
- if(ended){ended+=dt;if(ended>1.3&&ended<90){ended=99;ROOM==='prolog'?proDone():showEnd()}}}
+ if(ended){ended+=dt;if(ended>1.7&&ended<90){ended=99;ROOM==='prolog'?proDone():showEnd()}}}
 const WAVES=[['drowned'],['crawler','crawler'],['drowned','drowned'],['witch'],['guard'],['witch','drowned'],['guard','drowned'],['guard','witch']];

@@ -104,7 +104,7 @@ function step(dt){
  time+=dt;
  if(P.dead){P.dead-=dt;worldStep(dt);if(P.dead<=0)onDeath();I.jumpP=I.dashP=I.atkP=I.rel=false;return}
  if(P.gone){P.gone-=dt;if(P.gone<=.25&&!P.moved){P.moved=true;const s=P.safe,hp=P.hp;place(s.x,s.y);P.hp=hp;P.gone=.25;P.moved=true;P.inv=1.3;cam.x+=0}if(P.gone<=0){P.gone=0;P.moved=false}worldStep(dt);I.jumpP=I.dashP=I.atkP=I.rel=false;return}
- if(frozen){I.x=0;I.jumpP=I.dashP=I.atkP=false;I.jump=false;I.hold=false}
+ if(frozen){I.x=outX();I.jumpP=I.dashP=I.atkP=false;I.jump=false;I.hold=false}
  const G=2*C.jumpH/(C.apex*C.apex),JV=G*C.apex;
  P.buf=I.jumpP?.13:P.buf-dt;P.coy-=dt;P.wcoy-=dt;P.lock-=dt;P.cool-=dt;P.atk-=dt;P.atkCd-=dt;P.warm-=dt;P.spin-=dt;P.inv-=dt;P.stuck-=dt;P.comboT-=dt;P.land-=dt;
  for(const d of dummies)d.dead-=dt;
