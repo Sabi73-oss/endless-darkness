@@ -89,7 +89,7 @@ function flameStep(dt){nameT-=dt;rage-=dt;const f=bflame;if(!f)return;f.t+=dt;co
   if(f.t>=1.45){f.st='burst';f.t=0;hitStop(.14);addTrauma(.75);buzz(60);thud(1);snd(262,1046,1.4,'sine',.1);snd(392,1568,1.6,'sine',.07,.08);for(let i=0;i<54;i++){const u=i/54*6.28,v=170+Math.random()*260;parts.push({x:px,y:py,vx:Math.cos(u)*v,vy:Math.sin(u)*v*.8,l:1,m:1,c:['#ffe2a0','#ffb347','#ff6a1a'][i%3],s:3+Math.random()*3,g:-20})}
    P.max=P.max||5;P.hp=P.max;P.charge=1;P.hasDash=true;rage=7;groan(52,2.6,.13);if(f.pro)gotScarf();else if(ROOM==='level'){SAVE.lflame=true;saveNow()}}}
  else if(f.st==='burst'){frozen=true;if(f.t>1.5){bflame=null;frozen=false;if(f.pro)return;const end=()=>{if(boss){boss.done=true;boss.fin=.6;for(const h of boss.A.h)h.off=true;nearT=0}};
-  if(ROOM==='level')say('Laternenflamme',['Deine erste große Flamme. Du bist stärker geworden.','Jeder dritte Schlag in Folge wirft jetzt Feuer nach vorn.'],end);else end()}}}
+  if(ROOM==='level')say('Die Flamme',['Ja. Genau so.','Schlag zu. Und hör nicht auf.'],end);else end()}}}
 /* Flammenhieb: der dritte Schlag einer Kombo fliegt weiter */
 function flameHit(){fires.push({x:P.x+11+P.face*34,y:P.y+14,d:P.face,l:.4,h:new Set()});snd(320,140,.22,'sawtooth',.05);noise(.2,1100,.1,'bandpass',0,400)}
 function firesStep(dt){for(const q of fires){q.l-=dt;q.x+=q.d*620*dt;if(near.some(s=>!s.off&&!s.door&&q.x>s.x&&q.x<s.x+s.w&&q.y>s.y&&q.y<s.y+s.h)){q.l=0;dust(q.x,q.y,8,'#ffb347',120,.4);continue}

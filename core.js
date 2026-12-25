@@ -5,7 +5,7 @@ const DEF={run:330,jumpH:112,apex:.36,fall:1.6,dbl:88,dashV:980,dashT:.22,slide:
 const NAMES={run:['Lauftempo',220,460,10],jumpH:['Sprunghöhe',80,150,2],fall:['Falltempo',1,2.4,.05],dashV:['Dash Tempo',500,1100,20],recharge:['Dash Aufladezeit',.5,2.2,.05]};
 let C={...DEF};const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 Object.assign(C,load('glut5-cfg',{}));
-let OPT={light:100,shake:60,calm:false,vib:true,music:70,fps:false};Object.assign(OPT,load('glut-opt5',{}));
+let OPT={light:100,shake:60,calm:false,vib:true,music:70,fps:false,voice:true};Object.assign(OPT,load('glut-opt5',{}));
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(x,y,w,h)=>({x,y,w,h}),over=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 /* ---------- Rueckmeldung ---------- */
 let trauma=0,shT=0,stop=0,stopRest=0,edge={l:0,at:-9},touched=false,canBuzz=true;

@@ -228,7 +228,7 @@ const ART={
 function drawCuts(){for(const c of cuts){const k=1-c.l/c.m;g.save();g.translate(c.x,c.y);g.rotate(c.a*(P.face<0&&Math.abs(c.a)<1?-1:1));g.globalAlpha=1-k*k;const L=(c.b?56:38)+k*18;for(const[col,w]of[['#ff8a2a',c.b?11:8],['#fff6dc',c.b?5:3.5]]){const q=w*(1-k);g.fillStyle=col;g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-q,L,0);g.quadraticCurveTo(0,q,-L,0);g.fill()}g.restore()}g.globalAlpha=1}
 function draw(){wallFit();const t=performance.now()/1000;if(g.isGL)g.begin();g.setTransform(dpr*S,0,0,dpr*S,0,0);lights=[];ART.skyLow(t);const sh=shakeAt();if(sh.r){g.translate(VW/2,VH/2);g.rotate(sh.r);g.translate(-VW/2,-VH/2)}
  const ox=VW/2-cam.x+sh.x,oy=VH*.58-cam.y+sh.y;g.save();g.translate(ox,oy);
- ART.wcWorld(t);ART.ents(t);ART.cover();ART.gateFrame();
+ ART.wcWorld(t);ART.relief(t);ART.ents(t);ART.cover();ART.gateFrame();
  ART.proBack(t);ART.spuk(t);if(boss)ART.boss(t);for(const e of foes)if(e.st!=='wind'&&e.st!=='hit')ART.foe(e,t);for(const e of foes)if(e.st==='wind'||e.st==='hit')ART.foe(e,t);
  for(const h of ghosts)if(TINT.ninja){g.save();g.globalAlpha=h.l*1.7;g.translate(h.x+11,h.y+40+FOOT);g.scale(h.f,1);g.rotate(.13);spr('ninja','dart',TINT.ninja);g.restore()}g.globalAlpha=1;
  if(bflame&&bflame.st!=='in')ART.bigFlame(t);ART.slash(1);ART.player(t);ART.slash();ART.proFront();ART.fires(t);if(bflame&&bflame.st==='in')ART.bigFlame(t);

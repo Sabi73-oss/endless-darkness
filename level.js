@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Spielstand ---------- */
 const SAVE0={cp:-1,hpMax:5,skill:false,heart:false,rune:false,gate:false,broken:[],met:0,time:0,deaths:0,boss:false,done:false,lflame:false,pro:0,pcp:-1};
-let SAVE={...SAVE0,...load('glutschal-save',{})};if(!Array.isArray(SAVE.broken))SAVE.broken=[];if(SAVE.bv!==2){SAVE.bv=2;SAVE.boss=false;SAVE.done=false}if(SAVE.boss&&!SAVE.lflame)SAVE.after=0;const saveNow=()=>{if(ROOM==='level'||ROOM==='prolog'&&!PRAC)store('glutschal-save',{...SAVE,time:SAVE.time+time})};
+let SAVE={...SAVE0,...load('glutschal-save',{})};if(!Array.isArray(SAVE.broken))SAVE.broken=[];if(SAVE.bv!==2){SAVE.bv=2;SAVE.boss=false;SAVE.done=false}if(SAVE.boss&&!SAVE.lflame)SAVE.after=0;const saveNow=()=>{if(!SIM&&(ROOM==='level'||ROOM==='prolog'&&!PRAC))store('glutschal-save',{...SAVE,time:SAVE.time+time})};
 /* ---------- Bau-Helfer ----------
  Der Zeiger X,Y wandert nach rechts. E = fester Boden, pier/branch = Plattform von unten durchspringbar */
 let X=0,Y=400,LV=null;const BOT=1500;
@@ -98,7 +98,7 @@ let cpNow=-1,area=null,areaT=0,amb=[246,248,244],arenaWave=0,arenaPause=0,ended=
 const shrines=()=>LV.ents.filter(e=>e.t==='shrine');
 /* Gemaltes Level: Zeichenhilfen, die das Bild schon enthaelt, weglassen und Kanten ans Bild anpassen */
 function wcPrep(){if(LV.x0<1){LV.solids[0].k='hedge';LV.solids[0].x=-34;LV.solids[0].y=-220;LV.solids[0].w=34;LV.solids[0].h=620;LV.solids[0].slick=1;LV.solids.push({x:-634,y:-900,w:600,h:2400,k:'e'})}
- if(ROOM==='level')[[1000,400,0],[7108,140,1],[17578,-90,2],[20640,76,3],[24790,-204,4]].forEach(([x,y,i])=>ent('lore',x,y,{i}));LV.decor=[];LV.backs=[];LV.lamps=FR.lamps;LV.pools=[[134,326,466],[1036,1186,466],[1786,1944,352],[2104,2316,320],[3446,3686,403],[5404,5586,208],[5790,6260,242],[6476,6646,216],[6836,6986,208],[7340,9386,238],[10000,12816,238],[13086,13246,216],[13566,13726,216],[14550,16440,-88],[24906,25036,-130],[26896,27026,-130]];
+ LV.decor=[];LV.backs=[];LV.lamps=FR.lamps;LV.pools=[[134,326,466],[1036,1186,466],[1786,1944,352],[2104,2316,320],[3446,3686,403],[5404,5586,208],[5790,6260,242],[6476,6646,216],[6836,6986,208],[7340,9386,238],[10000,12816,238],[13086,13246,216],[13566,13726,216],[14550,16440,-88],[24906,25036,-130],[26896,27026,-130]];
  for(const h of LV.hints)if(h[0]<3600)h[1]+=34;for(const a of LV.areas)a.amb=a.n==='Die Gruft'?[214,222,210]:[246,248,244];
  for(const s of LV.solids)if(s.y<-1000&&s.x>27000){s.x+=30;s.w-=30}const e=LV.solids.find(s=>s.x<26000&&s.x+s.w>27400&&s.k==='e');if(e)e.w+=30;for(const o of LV.ows)if(Math.abs(o.x-14826)<2){o.x-=34;o.w+=34}}
 /* Uebungsraeume sind Ausschnitte des gemalten Levels */
@@ -120,32 +120,23 @@ function reset(){for(const a of LV.areas)if(a.n!=='Die Gruft'&&!a.fix)a.amb=[246
 function onDeath(){if(ROOM==='level'||ROOM==='prolog'&&!PRAC)SAVE.deaths++;const c=shrines()[cpNow];const[x,y]=c?[c.x+34,c.y-P.h]:LV.start;P.face=1;const w=arenaWave;place(x,y);P.dead=0;reset();if(ROOM==='arena')arenaWave=Math.max(0,w-1);talk.on=frozen=false;P.sit=c?.9:0;cam.x=P.x+60;cam.y=camY=P.y-20;saveNow()}
 /* ---------- Gespraeche ---------- */
 const talk={on:false,l:[],i:0,who:'',t:0,after:null};
-const say=(who,l,after)=>{Object.assign(talk,{on:true,who,l,i:0,t:0,after});frozen=true;letGo();P.vx=0};
-function talkNext(){if(talk.t<.25)return;if(talk.t*46<talk.l[talk.i].length){talk.t=99;return}talk.i++;talk.t=0;snd(420,500,.05,'sine',.03);if(talk.i>=talk.l.length){talk.on=false;frozen=false;const a=talk.after;talk.after=null;if(a)a()}}
+const say=(who,l,after)=>{Object.assign(talk,{on:true,who,l,i:0,t:0,after});frozen=true;letGo();P.vx=0;voxTalk()};
+const voxTalk=()=>{if(talk.who==='Die Flamme')vox(talk.l[talk.i])};
+function talkNext(){if(talk.t<.25)return;if(talk.t*46<talk.l[talk.i].length){talk.t=99;return}talk.i++;talk.t=0;voxStop();if(talk.i<talk.l.length)voxTalk();snd(420,500,.05,'sine',.03);if(talk.i>=talk.l.length){talk.on=false;frozen=false;const a=talk.after;talk.after=null;if(a)a()}}
 const LINES=[[
- ['Ein Lebender. So lange habe ich keinen mehr gesehen, dass ich dich fast für einen von ihnen gehalten hätte.','Die da draußen sind nicht auferstanden. Sie sind nur nie angekommen. Eine Laterne zeigt dir die Straße. Den Weg hinüber hat nur die Sonne gezeigt.','Ich habe ein Boot und ich habe ein Ruder. Aber das andere Ufer sehe ich nicht mehr.','Und schau nicht zu lange hinauf. Er schaut zurück.'],
- ['Es war kein Krieg und keine Seuche. Es wurde einfach nicht mehr Tag.','Erst haben sie auf den Morgen gewartet. Dann haben sie aufgehört, miteinander zu reden. Dann waren sie still.','Das Tor im Dorf ist unten. Der Hebel steht auf der anderen Seite. Du musst über die Dächer.'],
- ['Dein Schal zieht nach rechts. Hier geht aber gar kein Wind.','Ist dir das noch nie aufgefallen?']],[
- ['Du bist weit gekommen. Oder sie hat dich weit gebracht.','Dort drüben wartet der Laternenmann. Als kein Morgen mehr kam, hat er weiter Laternen angezündet, Abend für Abend, bis das Öl leer war.','Dann hat er eine Flamme gefunden. Eine echte, von der Sonne. Seitdem erträgt er kein anderes Licht mehr neben ihr.','Er wird die Laternen ausblasen. Ein Schlag mit deinem Feuer zündet sie wieder an, und das blendet ihn.'],
- ['Wenn er seine Laterne aufmacht, lauf. Die Flamme darin hat Hunger. Das haben sie alle.','Hass ihn nicht. Er wollte nur, dass alle nach Hause finden.'],
- ['Früher war der Mond gut zu den Toten. Er hat ihnen geleuchtet, bis die Sonne kam.','Was hat er gesehen, dass er sie nicht mehr aufgehen lässt?','Frag deine Flamme. Und achte darauf, wie lange sie braucht, um zu antworten.']]];
-const LORE=[['Holzkreuz',['Hier liegt niemand.','Wir haben aufgehört zu graben, als wir die Löcher nicht mehr sehen konnten.']],
- ['Zettel am Laternenpfahl',['Laternendienst. Montag: ich. Dienstag: ich. Mittwoch: ich.','Darunter, in zittriger Schrift: Öl leer. Ich gehe trotzdem.']],
- ['Sockel des Engels',['Geliebt. Vermisst. Nicht angekommen.']],
- ['In den Stein gekratzt',['Hier unten sieht er uns nicht.','Hier unten sehen wir uns auch nicht.']],
- ['Grabstein',['Sie hat bis zuletzt am Fenster gesessen und nach Osten geschaut.']],
- ['In die Wand geritzt',['Striche, immer fünf zusammen.','Beim letzten Bündel fehlt der fünfte.']],
- ['Neben den Knochen',['Nicht antworten.']],
- ['Betender',['Er ist leicht wie Papier.','Um den Hals liegt ein Streifen Asche.']],
- ['Der Letzte',['Seine Hände sind noch ausgestreckt. Sie halten nichts.']]];
+ ['Ein Lebender. Dich hätte ich fast mitgenommen.','Ich habe ein Boot. Aber das andere Ufer sehe ich nicht mehr.'],
+ ['Das Tor ist zu? Dann nimm die Dächer.','Und schau nicht zu lange hinauf. Er schaut zurück.'],
+ ['Dein Schal zieht nach rechts.','Hier geht aber gar kein Wind.']],[
+ ['Du bist weit gekommen. Oder sie hat dich weit gebracht.','Dort drüben wartet der Laternenmann. Er erträgt kein anderes Licht mehr.'],
+ ['Er wird die Laternen ausblasen. Aber du trägst ja Feuer.','Hass ihn nicht. Er wollte nur, dass alle nach Hause finden.'],
+ ['Frag deine Flamme, warum der Mond das getan hat.','Und achte darauf, wie lange sie braucht, um zu antworten.']]];
 function nearest(t,d){let b=null;for(const e of LV.ents)if(e.t===t&&!e.gone&&Math.abs(e.x+(e.w||0)/2-P.x-11)<d&&Math.abs(e.y-P.y-P.h)<70)b=e;return b}
 let canTalk=null;
 function interact(){if(!canTalk||foes.some(f=>f.st!=='die'&&Math.abs(f.x-P.x)<150&&Math.abs(f.y-P.y)<90))return false;const e=canTalk;P.face=e.x>P.x?1:-1;
  if(e.t==='npc'){const seen=e.said?1:0;e.said=1;e.n_=(e.n_??-1)+1;say('Fährfrau',LINES[e.id][Math.min(e.n_,2)]);return true}
- if(e.t==='lore'){snd(240,300,.5,'sine',.04);say(...LORE[e.i]);return true}
- if(e.t==='rune'){if(!e.read){e.read=1;SAVE.rune=true;saveNow();snd(300,600,.6,'sine',.06)}say('Runenstein',['Als die lange Nacht begann, zerfiel die Sonne in Flammen. Wer eine fand, wollte sie nie wieder hergeben.','Die größte hat jemand hier versteckt. Nicht vor dem Mond. Vor allen anderen.']);return true}
+ if(e.t==='rune'){if(!e.read){e.read=1;SAVE.rune=true;saveNow();snd(300,600,.6,'sine',.06)}say('Runenstein',['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);return true}
  if(e.t==='altar'){takeScarf(e);return true}return false}
-function finish(){if(ended)return;ended=.01;frozen=true;SAVE.done=ROOM==='level'||SAVE.done;saveNow();snd(300,900,1,'sine',.08);snd(450,1350,1.2,'sine',.05,.2)}
+function finish(){if(ended)return;ended=.01;frozen=true;SAVE.done=ROOM==='level'||SAVE.done;saveNow();snd(98,147,1.6,'sine',.09);snd(147,196,1.8,'sine',.05,.2)}
 /* ---------- Gegenstaende und Umgebung ---------- */
 let floaters=[],pick=null;
 const secrets=()=>+SAVE.heart+ +SAVE.skill+ +SAVE.rune;
@@ -155,8 +146,8 @@ const hurtBoxes=()=>targets().filter(t=>t.o.t!=='boards');
 const smash=e=>{if(e.gone)return;thud(.6);noise(.16,1200,.16);addTrauma(.25);e.gone=1;e.s.off=true;nearT=0;for(const k of[.25,.5,.8])dust(e.x+12,e.y+e.h*k,11,'#8a6a4a',240,.8);hitStop(.06);if(ROOM==='level'){SAVE.broken.push(e.id);saveNow()}};
 function worldStep(dt){
  /* Die Flamme meldet sich zu Beginn und nach dem Laternenmann */
- if(ROOM==='level'&&!window.__manual&&!talk.on&&!P.dead&&P.ground){if(!SAVE.intro&&P.x<400&&time>.9){SAVE.intro=1;saveNow();say('Die Flamme',['Laternen brennen noch, und Kerzen. Aber keine davon macht einen Morgen. Den hat der Mond verschluckt.','Ich bin das größte Stück, das von der Sonne übrig ist. Allein bin ich zu schwach für ihn.','Andere hüten auch noch Flammen von ihr. Hol sie mir. Dann holen wir den Tag zurück.'])}
-  else if(SAVE.lflame&&!SAVE.after&&!bflame&&!frozen&&(!boss||boss.done)){SAVE.after=1;saveNow();say('Die Flamme',['Spürst du das? So warm waren wir lange nicht.','Der Mond hat es gesehen. Schau nicht hinauf, er will nur, dass du zweifelst.','Es gibt noch mehr von uns da draußen. Weiter.'])}}
+ if(ROOM==='level'&&!window.__manual&&!talk.on&&!P.dead&&P.ground){if(!SAVE.intro&&P.x<400&&time>.9&&!frozen){SAVE.intro=1;saveNow();say('Die Flamme',['Er hat die Sonne verschluckt.','Aber nicht alles von ihr.','Finde den Rest. Bring ihn mir.'])}
+  else if(SAVE.lflame&&!SAVE.after&&!bflame&&!frozen&&(!boss||boss.done)){SAVE.after=1;saveNow();say('Die Flamme',['So warm waren wir lange nicht.','Schau nicht hinauf.','Weiter. Es gibt noch mehr.'])}}
  areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=ROOM==='prolog'?0:3.4;if(ROOM==='level'||ROOM==='prolog')snd(220,330,1.4,'sine',.04)}}
  for(let i=0;i<3;i++)amb[i]+=(a.amb[i]*(1-.34*gloom)-amb[i])*Math.min(1,dt*(1.2+gloom));
  if(P.sit>0){P.sit-=dt;if(I.x||I.jumpP||I.dashP||I.atkP)P.sit=0}
@@ -164,11 +155,11 @@ function worldStep(dt){
  for(const o of ows)if(o.mv){const m=o.mv,nx=(m.a+m.b)/2-Math.cos(time*m.w)*(m.b-m.a)/2,d=nx-o.x;o.x=nx;if(P.on===o&&P.ground&&!P.dead){P.x+=d;P.ox+=d}}
  /* morsche Planken */
  for(const o of ows)if(o.k[0]==='c'){if(!o.off&&!o.t&&P.on===o&&P.ground){o.t=.55;noise(.18,900,.07);snd(160,120,.2,'sawtooth',.02)}if(o.t>0){o.t-=dt;if(!o.off){o.sh=1;if(Math.random()<.2)dust(o.x+Math.random()*o.w,o.y+12,1,'#8a6a4a',50,.5)}if(o.t<=0){if(!o.off){o.off=true;o.t=2.6;dust(o.x+o.w/2,o.y+8,14,'#6a4e38',150,.8);noise(.2,700,.1)}else{o.off=false;o.t=0;o.sh=0}nearT=0}}}
- canTalk=nearest('npc',64)||(BARE&&nearest('altar',66))||nearest('rune',50)||nearest('lore',34);doorStep();
+ canTalk=nearest('npc',64)||(BARE&&nearest('altar',66))||nearest('rune',50);doorStep(dt);
  for(const e of LV.ents){if(e.sh>0)e.sh-=dt;const d=Math.abs(e.x-P.x-11),dy=Math.abs(e.y-P.y-P.h);
-  if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(ROOM==='level'?e.i>cpNow:e.i>cpNow){cpNow=e.i;SAVE.cp=ROOM==='level'?e.i:SAVE.cp;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);snd(300,600,.5,'sine',.08);snd(450,900,.6,'sine',.06,.12);buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);snd(400,700,.3,'sine',.05)}}
+  if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(ROOM==='level'?e.i>cpNow:e.i>cpNow){cpNow=e.i;SAVE.cp=ROOM==='level'?e.i:SAVE.cp;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);if(ROOM==='prolog')snd(147,131,1.1,'sine',.07);else{snd(300,600,.5,'sine',.08);snd(450,900,.6,'sine',.06,.12)}buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);snd(400,700,.3,'sine',.05)}}
   if((e.t==='heart'||e.t==='skill')&&!e.gone&&!P.dead&&d<34&&dy<60){e.gone=1;hitStop(.1);addTrauma(.3);dust(e.x,e.y-40,40,'#ffb347',220,1.1,-80);snd(260,520,.5,'sine',.1);snd(390,780,.7,'sine',.08,.15);snd(520,1040,.9,'sine',.07,.3);buzz(30);
-   if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Kleine Flamme',['Ein Splitter der Sonne, in Kohle gefangen. Du hast jetzt ein Leben mehr.'])}else{SAVE.skill=true;P.charge=1;say('Kleine Flamme',['Noch ein Splitter der Sonne. Er dreht sich in dir.','Halt ihn fest. Dann lass los.'])}saveNow()}
+   if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Herzkohle',['Sie schlägt noch.'])}else{SAVE.skill=true;P.charge=1;say('Glutwirbel',['Halt ihn fest. Dann lass los.'])}saveNow()}
   if(e.t==='lever'&&!e.on&&d<50&&dy<60&&(P.atk>0||d<20)){e.on=1;SAVE.gate=true;saveNow();thud(.7);addTrauma(.3);snd(90,60,.8,'sawtooth',.05);for(const q of LV.ents)if(q.t==='gate'){q.open=.01}}
   if(e.t==='boards'&&!e.gone&&P.y+P.h>e.y&&P.y<e.y+e.h&&!P.dead){const q=P.x+22<=e.x+2?1:P.x>=e.x+e.w-2?-1:0;if(q&&(q>0?e.x-P.x-22:P.x-e.x-e.w)<5){if(P.dash>0&&P.face===q)smash(e);else if(I.x===q&&!(e.sh>0)){e.sh=.22;e.k_=(e.k_||0)+1;if(e.k_%3===1){noise(.08,700,.09);snd(120,90,.1,'sawtooth',.015)}dust(e.x+12-q*14,P.y+8+Math.random()*20,3,'#8a6a4a',60,.5)}}}
   if(e.t==='gate'&&e.open&&!e.gone){e.open+=dt*.9;if(e.open>=1){e.gone=1;e.s.off=true;nearT=0}}}
