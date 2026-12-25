@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Endless Darkness</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0b1512">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0b1512;font:15px Georgia,'Times New Roman',serif;color:#f0e4d6;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+canvas{display:block}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:18px max(26px,6%);background:rgba(8,18,14,.84)}
+.scr[hidden]{display:none}
+#title{background:#0b1512 url(art/title.webp) 50% 40%/cover;justify-content:flex-end;padding-top:24px;padding-bottom:22px}#title h1{margin-bottom:0}#title #tsub{margin-bottom:auto;text-shadow:0 1px 3px #06100d,0 0 10px #06100d}
+#title::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,12,.62),transparent 34%,transparent 74%,rgba(6,14,12,.6))}
+.scr>*{position:relative}
+h1{font-size:clamp(34px,9vh,60px);letter-spacing:.05em;font-weight:700;color:#ffdca8;text-shadow:0 3px 0 #2a0f0a,0 0 34px rgba(255,120,30,.55);line-height:1}
+h2{font-size:26px;color:#ffdca8;font-weight:700}
+.sub{color:#d5dcc8;font-size:15px;margin-bottom:6px;max-width:34em;line-height:1.4}
+.btns{display:flex;flex-wrap:wrap;gap:9px}
+button{font:700 16px Georgia,serif;background:rgba(22,44,36,.94);color:#f6e8d6;border:1px solid #6f8a72;border-radius:7px;padding:11px 18px;min-height:44px}
+button.main{background:#a8431a;border-color:#f0a050;color:#fff4e0}
+button:active{background:#d4632a}
+#panel{overflow:auto;justify-content:flex-start;touch-action:pan-y}
+.row{max-width:460px}.row span{display:flex;justify-content:space-between;font-size:14px}
+input[type=range]{width:100%;accent-color:#ff8a2a;height:26px}
+#app.rot #panel{touch-action:pan-x}#app.rot input{touch-action:none}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="c"></canvas>
+<div id="title" class="scr"><h1>Endless Darkness</h1><p class="sub" id="tsub">Das Moor hat vergessen, wie Feuer aussieht.</p><div class="btns" id="tb"></div></div>
+<div id="menu" class="scr" hidden></div>
+<div id="panel" class="scr" hidden></div>
+</div>
+<script src="fr.js"></script>
+<script src="gl.js"></script>
+<script src="core.js"></script>
+<script src="level.js"></script>
+<script src="foes.js"></script>
+<script src="boss.js"></script>
+<script src="art.js"></script>
+<script src="main.js"></script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+</body>
+</html>

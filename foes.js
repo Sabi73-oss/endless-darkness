@@ -1,0 +1,75 @@
+'use strict';
+/* ---------- Gegner ----------
+ Jeder ist immer verletzbar und hat genau einen schweren Angriff.
+ schlaeft -> bemerkt -> geht -> holt aus -> schlaegt -> erholt sich (dann ist er wehrlos)
+ Nur Haltung und Geraeusch verraten, was kommt. */
+const KIND={
+ crawler:{hp:2,w:40,h:28,speed:46,range:150,wind:.55,hit:.36,rest:1.05,see:240},
+ drowned:{hp:8,w:28,h:62,speed:62,range:66,wind:.56,hit:.14,rest:.95,dmg:1,see:330},
+ guard:{hp:16,w:42,h:86,speed:44,range:92,wind:.86,hit:.13,rest:1.3,dmg:2,see:360},
+ witch:{hp:5,w:30,h:62,speed:58,hover:26,range:360,wind:.85,hit:.2,rest:1.35,dmg:1,see:400}};
+let foes=[],shots=[],tokenT=0,waves=[];
+/* Erdwelle: laeuft am Boden entlang, man springt drueber */
+function wave(x,y,d,v,l,h=34){const[a,b]=zone(x,y),q=x-d*30,at=s=>!s.off&&Math.abs(s.y-y)<3&&q>=s.x-40&&q<=s.x+s.w+40,g_=ows.some(at)?'h':solids.some(s=>s.k==='s'&&at(s))?'s':'e';waves.push({x,y,d,v,l,m:l,h,a:0,z0:a,z1:b,g:g_});noise(.3,g_==='s'?1300:g_==='h'?800:380,.09,g_==='e'?'lowpass':'bandpass')}
+function wavesStep(dt){for(const w of waves){w.l-=dt;w.a+=dt;w.x+=w.d*w.v*dt;if(w.x<w.z0+8||w.x>w.z1-8)w.l=Math.min(w.l,0);if(Math.random()<.5)dust(w.x-w.d*14,w.y-4,1,w.g==='s'?(Math.random()<.5?'#9aa09a':'#6e756f'):w.g==='h'?(Math.random()<.5?'#b98a55':'#6a4a2e'):Math.random()<.3?'#ffb46a':'#6a4e38',w.g==='e'?90:130,.45);
+  if(w.l>.08&&P.dash<=0&&over({x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-4},{x:w.x-13,y:w.y-w.h*.72,w:26,h:w.h*.72}))hurt(1,w.x-w.d*20);if(w.l<=0)dust(w.x,w.y-6,10,w.g==='s'?'#8a918b':w.g==='h'?'#a87b49':'#6a4e38',130,.5)}waves=waves.filter(w=>w.l>0)}
+function zone(x,y){let z0=x-200,z1=x+200;const s=[...solids,...ows].find(s=>!s.off&&Math.abs(s.y-y)<2&&x>=s.x-1&&x<=s.x+s.w+1);if(s){z0=s.x;z1=s.x+s.w;
+  for(const o of solids)if(!o.off&&o!==s&&o.y<y-20&&o.y+o.h>y-40){if(o.x>=x&&o.x<z1)z1=o.x;if(o.x+o.w<=x&&o.x+o.w>z0)z0=o.x+o.w}
+  /* nicht in Dornen laufen */for(const q of spikes)if(Math.abs(q.y+q.h-y)<24){if(q.x>x&&q.x<z1)z1=q.x;if(q.x+q.w<x&&q.x+q.w>z0)z0=q.x+q.w}}return[z0,z1]}
+function spawnFoe(o){const K=KIND[o.k],[a,b]=zone(o.x,o.y),m=K.w/2+3;const e={k:o.k,K,x:o.x,y:o.y,hy:0,z0:Math.max(a+m,o.zl===undefined?-1e9:o.x-o.zl),z1:Math.min(b-m,o.zr===undefined?1e9:o.x+o.zr),hx:o.x,face:o.f||-1,st:o.sleep?'sleep':o.rise?'rise':'idle',t:o.rise?.9:.5+Math.random(),age:Math.random()*5,hp:K.hp,cd:.3,push:0,flash:0,stg:0,awake:false,hitDone:false,walk:0,still:0};e.z1=Math.max(e.z0,e.z1);foes.push(e);return e}
+const fbox=(e,g=0)=>({x:e.x-e.K.w/2+g,y:e.y-e.hy-e.K.h+g,w:e.K.w-2*g,h:e.K.h-g});
+function foeTargets(){return foes.filter(e=>e.st!=='die'&&e.st!=='rise').map(e=>({...fbox(e,-3),o:e,hit:(d,fx,how)=>hitFoe(e,d,fx,how)}))}
+/* Wer nach seinem Schlag aus dem Gleichgewicht ist, nimmt doppelten Schaden.
+ Wer ihn vorher reizt, bekommt sofort die Antwort. */
+function hitFoe(e,d,fx,how){const dir=e.x>=fx?1:-1,open=e.st==='rest'||e.st==='sleep';if((how==='side'||how==='slam')&&!open)d=1;if(open&&e.k!=='witch')d=d>1&&how==='side'?3:d*2;e.hp-=d;e.flash=.11;const big=d>1;e.awake=true;
+ e.push=dir*({crawler:230,drowned:120,guard:36,witch:190}[e.k])*(big?1.35:1);
+ hitStop(big?.075:.045);addTrauma(big?.34:.18);buzz(big?16:9);cutSound(big);
+ const hx=e.x-dir*e.K.w*.2,hy=e.y-e.hy-e.K.h*.55;cuts.push({x:hx,y:hy,a:how==='up'?-1.4:how==='down'||how==='slam'?1.5:P.combo===2?-.45:.5,l:.14,m:.14,b:big});
+ const col={crawler:'#7a6a44',drowned:'#6d8f86',guard:'#cfc4ac',witch:'#7d7488'}[e.k];for(let i=0;i<(big?12:7);i++)parts.push({x:hx,y:hy,vx:dir*(60+Math.random()*220),vy:-60-Math.random()*160,l:.5,m:.5,c:i%4?col:'#ffc27a',s:2+Math.random()*2.5,g:620});
+ if(e.hp<=0){e.st='die';e.t=.75;e.push=dir*150;hitStop(.1);addTrauma(.3);snd(170,45,.35,'sawtooth',.07);snd(520,980,.35,'sine',.04,.12);
+  const n={crawler:0,drowned:1,guard:3,witch:1}[e.k];for(let i=0;i<n;i++)floaters.push({x:e.x,y:hy,vx:(Math.random()-.5)*160,vy:-90-Math.random()*90,t:-i*.09});return'hard'}
+ if(e.k==='crawler'){e.st='flinch';e.t=.2;return'hard'}
+ if(e.st==='sleep'||e.st==='idle'){e.st='alert';e.t=.4;e.face=fx>e.x?1:-1}
+ else if(e.k==='witch'&&(e.st==='wind'||e.st==='walk')&&e.stg<=0){e.st='flinch';e.t=.34;e.cd=.35;e.stg=1.7}
+ else if(e.st==='walk'||e.st==='alert'||e.st==='turn'){if(e.stg<=0&&e.k!=='guard'){e.st='flinch';e.t=.15;e.stg=1.6}e.cd=0;tokenT=Math.min(tokenT,.05)}
+ return'hard'}
+const VOICE={drowned:()=>groan(92,.55,.075),guard:()=>{groan(58,.8,.08);for(let i=0;i<3;i++)noise(.04,1700,.05,'bandpass',i*.16)},witch:()=>{for(let i=0;i<4;i++)snd(520+i*60,680+i*70,.1,'triangle',.028,i*.12);groan(210,.7,.035)}};
+function foesStep(dt){tokenT-=dt;wavesStep(dt);const px=P.x+11,py=P.y+20;
+ for(const e of foes){if(Math.abs(e.x-px)>1000||Math.abs(e.y-py)>800)continue;const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?1:-1,level=py>e.y-150&&py<e.y+34;e.age+=dt;e.t-=dt;e.cd-=dt;e.flash-=dt;e.stg-=dt;let mv=0;
+  e.push*=Math.pow(.003,dt);
+  const see=!P.dead&&!P.gone&&level&&ad<K.see&&px>e.z0-170&&px<e.z1+170;
+  if(e.st==='die'){if(e.t<=.45&&!e.puff){e.puff=1;dust(e.x,e.y-22,26,'#8d8296',130,.9,-60);dust(e.x,e.y-26,10,'#ffb46a',90,.8,-90)}e.x=lim(e.x+e.push*dt,e.z0,e.z1);continue}
+  if(e.st==='rise'){if(Math.random()<.3)dust(e.x+(Math.random()-.5)*30,e.y,1,'#5b4a3e',90,.5);if(e.t<=0){e.st='idle';e.t=.1;e.awake=true}continue}
+  if(e.k==='crawler'){/* Kriecher: bemerkt dich, baeumt sich kurz auf, krabbelt blitzschnell los und bleibt dann erschoepft liegen */
+   if(e.st==='flinch'){if(e.t<=0){e.st='walk';e.cd=Math.max(e.cd,.7)}}
+   else if(e.st==='wind'){if(e.t<=0){e.st='hit';e.t=K.hit;noise(.18,1100,.09,'bandpass')}}
+   else if(e.st==='hit'){mv=e.face*340*Math.min(1,.35+e.t/K.hit);if(Math.random()<.4)dust(e.x-e.face*18,e.y-3,1,'#7a6a44',70,.4);if(e.t<=0||e.x<=e.z0+2&&e.face<0||e.x>=e.z1-2&&e.face>0){e.st='rest';e.t=K.rest}}
+   else if(e.st==='rest'){if(e.t<=0){e.st='walk';e.cd=1.5}}
+   else{e.st='walk';mv=e.face*K.speed;if(e.x<=e.z0+1)e.face=1;if(e.x>=e.z1-1)e.face=-1;if(see&&Math.abs(py+20-e.y)<46&&ad<K.range&&ad>52&&e.cd<=0){e.face=dir;if(e.z1-e.z0>90){e.st='wind';e.t=K.wind;snd(900,1500,.12,'triangle',.03);for(let i=0;i<4;i++)noise(.03,2300,.05,'bandpass',i*.09)}}}}
+  else if(e.st==='sleep'){if(see&&ad<205){e.st='alert';e.t=e.k==='guard'?.85:.6;e.awake=true;if(e.k==='guard'){noise(.5,500,.12);addTrauma(.15)}groan(e.k==='guard'?50:80,.5,.06)}}
+  else if(e.st==='idle'){if(e.t<=0){e.dirw=[-1,0,1,0][Math.floor(Math.random()*4)];e.t=.9+Math.random()*1.4}if(e.dirw){e.face=e.dirw;mv=e.dirw*K.speed*.45;if(Math.abs(e.x+mv*dt-e.hx)>120)e.dirw=0}if(see){e.st='alert';e.t=.34;e.awake=true;e.face=dir;groan(e.k==='witch'?190:e.k==='guard'?52:84,.35,.05)}}
+  else if(e.st==='alert'){if(e.t<=0){e.st='walk';e.face=dir}}
+  else if(e.st==='flinch'){if(e.t<=0)e.st='walk'}
+  else if(e.st==='turn'){if(e.t<=0){e.face=dir;e.st='walk'}}
+  else if(e.st==='walk'){
+   if(!see&&ad>K.see*1.35||P.dead){e.st='idle';e.t=.6;e.dirw=0;e.awake=false;continue}
+   if(dir!==e.face&&ad>14){if(e.k==='witch')e.face=dir;else{e.st='turn';e.t=e.k==='guard'?.42:.24}}
+   if(e.k==='witch'){mv=ad<190?-dir*K.speed*1.15:ad>300?dir*K.speed:0;if(e.cd<=0&&tokenT<=0&&ad<K.range&&Math.abs(dx)>50&&Math.abs(e.x-cam.x)<VW/2-10)wind(e,dir)}
+   else{const edge=e.x<=e.z0+1&&dir<0||e.x>=e.z1-1&&dir>0;if(ad>K.range-12+(edge?26:0))mv=dir*K.speed;else if(e.cd<=0&&tokenT<=0&&dir===e.face)wind(e,dir);
+    for(const o of foes)if(o!==e&&o.k!=='crawler'&&o.k!=='witch'&&o.st!=='die'&&Math.abs(o.x-e.x)<54&&Math.abs(o.y-e.y)<10&&(o.x-e.x)*dir>0)mv=0}}
+  else if(e.st==='wind'){if(e.k==='witch')e.face=dir;if(e.t<=0){e.st='hit';e.t=K.hit;e.hitDone=false;
+    if(e.k==='witch'){const sx=e.x+e.face*36,sy=e.y-e.hy-52,l=Math.hypot(px-sx,py-sy)||1;shots.push({x:sx,y:sy,vx:(px-sx)/l*215,vy:(py-sy)/l*215,l:3.6,e});snd(520,220,.25,'sine',.07)}
+    else{noise(.12,e.k==='guard'?900:1600,.12,'bandpass');}}}
+  else if(e.st==='hit'){if(e.k!=='witch'){const L=e.k==='guard'?108:70;if(e.k==='drowned')mv=e.face*300;
+     if(!e.hitDone&&(e.k!=='guard'||e.t<K.hit*.6)){const b=R(e.face>0?e.x-6:e.x+6-L,e.y-(e.k==='guard'?96:64),L,(e.k==='guard'?96:60));if(over(P,b)&&hurt(K.dmg,e.x))e.hitDone=true}}
+    if(e.t<=0){e.st='rest';e.t=K.rest;if(e.k==='guard'){thud(1);addTrauma(.42);buzz(18);dust(e.x+e.face*78,e.y,20,'#8d8178',190,.6);wave(e.x+e.face*84,e.y,e.face,265,.95);noise(.5,300,.12)}else if(e.k==='drowned'){thud(.35);dust(e.x+e.face*46,e.y,7,'#7a8a80',120,.4)}}}
+  else if(e.st==='rest'){if(e.t<=0){e.st='walk';e.cd=e.k==='witch'?1:.35}}
+  if(K.hover!==undefined){const ty=K.hover+Math.sin(e.age*1.9)*7;e.hy+=(ty-e.hy)*Math.min(1,dt*4)}
+  const ox=e.x;e.x=lim(e.x+(mv+e.push)*dt,e.z0,e.z1);if(mv){e.walk+=Math.abs(e.x-ox);e.still=0}else e.still+=dt;
+  if(!P.dead&&!P.gone&&P.inv<=0&&P.dash<=0&&over({x:P.x+3,y:P.y+4,w:P.w-6,h:P.h-6},fbox(e,e.k==='crawler'?3:7))&&!(e.k==='crawler'&&P.adir==='down'&&P.atk>0)&&!P.slam)hurt(1,e.x)}
+ for(const q of shots){q.l-=dt;if(q.g)q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(Math.random()<.35)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:-10,l:.45,m:.45,c:q.back||q.coal?'#ff9a3a':'#9b7fb0',s:3,g:-30});
+  if(q.back){if(boss&&boss.st!=='dead'&&boss.st!=='sleep'&&over({x:q.x-9,y:q.y-9,w:18,h:18},bossBox())){q.l=0;hitBoss(4,q.x-q.vx,'')}for(const e of foes)if(e.st!=='die'&&over({x:q.x-9,y:q.y-9,w:18,h:18},fbox(e,-4))){q.l=0;hitFoe(e,2,q.x-q.vx,'side')}}
+  else if(P.dash<=0&&over({x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-4},{x:q.x-8,y:q.y-8,w:16,h:16})&&P.inv<=0){q.l=0;hurt(1,q.x)}
+  if(solids.some(s=>!s.off&&Math.abs(s.x+s.w/2-q.x)<s.w/2&&q.y>s.y&&q.y<s.y+s.h))q.l=0;if(q.l<=0){dust(q.x,q.y,q.coal?16:10,q.coal?'#ff9a3a':'#9b7fb0',q.coal?190:140,.4,q.coal?300:0);if(q.coal){noise(.12,700,.1);addTrauma(.1)}}}
+ shots=shots.filter(q=>q.l>0);foes=foes.filter(e=>!(e.st==='die'&&e.t<=0))}
+function wind(e){e.st='wind';e.t=e.K.wind;tokenT=.55;VOICE[e.k]()}
