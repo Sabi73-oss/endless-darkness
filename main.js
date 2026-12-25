@@ -16,7 +16,7 @@ function camera(dt){const k=r=>1-Math.exp(-r*dt),x=ix(),y=iy(),fight=boss&&boss.
  let tx=x+11+look,ty=camY;if(fight){tx=lim((x+boss.x)/2,boss.A.x0+VW/2-120,boss.A.x1-VW/2+120);ty=boss.y-108}else{/* an Kanten und im Fall nach unten schauen */
   let want=0;if(P.ground&&!P.dead){const d=P.face||1,q=x+11,h=Math.max(dropAt(q+d*46),dropAt(q+d*92),Math.abs(P.vx)<60?dropAt(q-d*34):0);if(h>70){edgeT+=dt;if(edgeT>.1)want=lim(h*.5,40,132)}else edgeT=0}else if(!P.wall){want=P.vy>120?Math.min(150,70+P.vy*.12):lookD}else want=dropAt(x+11)>140?64:0;
   lookD+=(want-lookD)*k(want>lookD?4.2:2.4);ty+=40+lookD}if(ROOM==='arena')tx=lim(tx,LV.x0+VW/2-120,LV.x1+120-VW/2);
- {const u=lim((3780-x)/200,0,1);if(u>0){const lo=-190+VH*.58+2,hi=640-VH*.4;ty+=(lim(ty,lo,hi)-ty)*u}}cam.x+=(tx-cam.x)*k(fight?3:7.5);cam.y+=(ty-cam.y)*k(P.vy>500?11:4.6);if(!fight&&Math.abs(cam.x-x)>VW*.36)cam.x=x+Math.sign(cam.x-x)*VW*.36;
+ {const u=ROOM==='prolog'?0:lim((3780-x)/200,0,1);if(u>0){const lo=-190+VH*.58+2,hi=640-VH*.4;ty+=(lim(ty,lo,hi)-ty)*u}}cam.x+=(tx-cam.x)*k(fight?3:7.5);cam.y+=(ty-cam.y)*k(P.vy>500?11:4.6);if(!fight&&Math.abs(cam.x-x)>VW*.36)cam.x=x+Math.sign(cam.x-x)*VW*.36;
  const a=LV.x0+VW/2-70,b=LV.x1-VW/2+70;cam.x=a>b?(a+b)/2:lim(cam.x,a,b)}
 /* ---------- Anzeige ---------- */
 const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
@@ -32,11 +32,12 @@ function ui(t){
  if(ROOM==='arena'){g.font='15px Georgia,serif';g.textAlign='left';g.fillStyle='#e6d5c4';g.fillText('Runde '+Math.max(1,arenaWave),14,72)}
  if(H>W){g.fillStyle='rgba(20,12,22,.94)';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#ffe4c0';g.font='400 28px Fell,Georgia,serif';g.fillText('Dreh dein Handy quer',W/2,H/2-10);g.font='15px Georgia,serif';g.fillText('Dreht es nicht? Dann hier tippen.',W/2,H/2+20);return}
  /* Gebietsname */
- if(open())return;if(nameT>0&&!talk.on)UI.title('Der Laternenmann',H*.28,42,lim(Math.min(nameT/.8,(3.4-nameT)/.7),0,1));else if(areaT>0&&area&&ROOM==='level'&&!talk.on)UI.title(area.n,H*.27,36,lim(Math.min(areaT/.8,(3.4-areaT)/.7),0,1));
+ if(open())return;if(nameT>0&&!talk.on)UI.title('Der Laternenmann',H*.28,42,lim(Math.min(nameT/.8,(3.4-nameT)/.7),0,1));else if(areaT>0&&area&&(ROOM==='level'||ROOM==='prolog')&&!talk.on)UI.title(area.n,H*.27,36,lim(Math.min(areaT/.8,(3.4-areaT)/.7),0,1));
  /* Pause */{const q=pauseR();UI.btn('pause',q.x+24,q.y+20,20,0)}
+ if(ROOM==='prolog')voiceDraw();
  /* Tasten */
  if(!talk.on&&!P.dead){const a=arrows(),dir=stick?(stick.x<a.mid?-1:1):0,held=[...touches.values()];g.globalAlpha=.92;UI.btn('left',a.l.x,a.l.y,48,dir<0);UI.btn('right',a.r.x,a.r.y,48,dir>0);
-  for(const[k,b]of Object.entries(btns())){const on=held.includes(k),say_=k==='atk'&&canTalk;if(say_)UI.btn(canTalk.t==='npc'?'Reden':canTalk.t==='rune'||canTalk.t==='lore'?'Lesen':'Weiter',b.x,b.y,b.r,1);else if(k==='dash'&&!P.hasDash)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.charge));else if(k==='atk'&&SAVE.skill&&P.chg>.12)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.chg/.62));else UI.btn(k,b.x,b.y,b.r,on||k==='dash'&&P.target||k==='atk'&&P.chg>=.62)}g.globalAlpha=1}
+  for(const[k,b]of Object.entries(btns())){if(k==='dash'&&BARE)continue;const on=held.includes(k),say_=k==='atk'&&canTalk;if(say_)UI.btn(canTalk.t==='npc'?'Reden':canTalk.t==='altar'?'Nehmen':canTalk.t==='rune'||canTalk.t==='lore'?'Lesen':'Weiter',b.x,b.y,b.r,1);else if(k==='dash'&&!P.hasDash)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.charge));else if(k==='atk'&&SAVE.skill&&P.chg>.12)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.chg/.62));else UI.btn(k,b.x,b.y,b.r,on||k==='dash'&&P.target||k==='atk'&&P.chg>=.62)}g.globalAlpha=1}
  /* Gespraech */
  if(talk.on){const pic=!!UI.who[talk.who],w=Math.min(660,W-60),h=118,x=(W-w)/2,y=H-h-14,L_=pic?118:0,k=Math.min(1,talk.i?1:talk.t*6+.3),Y=y+(1-k)*14,f_=UI.frame(w,h,L_);g.globalAlpha=k;g.drawImage(f_,x-8,Y-8,w+16,h+16);if(pic){g.save();UI.face(talk.who,x+13,Y+10,L_-20,h-18,t);g.restore();g.globalAlpha=k}
   g.textAlign='left';g.font='400 23px Fell,Georgia,serif';g.fillStyle='#ffbf6a';g.fillText(talk.who,x+L_+20,Y+31);g.font='17px Georgia,serif';g.fillStyle='#f4e8d6';const q=talk.l[talk.i]||'',n=Math.floor(talk.t*46);let c=0;wrap(q,w-L_-44).forEach((l,i)=>{g.fillText(l.slice(0,Math.max(0,n-c)),x+L_+20,Y+55+i*21);c+=l.length+1});g.globalAlpha=1;
@@ -53,15 +54,15 @@ const MENU={"nx": 0.425, "ny": 0.39, "mx": 0.79, "my": 0.26, "ax": 0.565},EYE=[0
 const AREAS=['Moorrand','Versunkenes Dorf','Alte Birken','Vergessener Friedhof','Stille Lichtung'];
 const TM={c:$('mc'),x:$('mc').getContext('2d'),img:new Image(),px:0,py:0,fx:null,fy:null,f:1,g:1,o:1,bl:2,idle:0,sp:[],t:0,go:0,mood:0,sx:0};
 TM.img.src='art/menu.webp';
-let canContinue=()=>SAVE.cp>=0||!!SAVE.intro;
-function nav(items,back,to){const b=to||$('tb');b.innerHTML='';items.forEach(([t,f,o={}],i)=>{const q=btn(b,'',f);q.className='nav'+(o.main?' hot':'')+(o.dim?' dim':'');const s=document.createElement('span');s.textContent=t;q.appendChild(s);if(o.sub){const e=document.createElement('small');e.textContent=o.sub;q.appendChild(e)}q.style.animationDelay=i*.05+'s';q.onpointerenter=()=>{TM.mood=o.mood||0};q.onfocus=()=>{TM.mood=o.mood||0}});if(back)btn(b,'Zurück',back).className='nav dim'}
+let canContinue=()=>SAVE.cp>=0||!!SAVE.intro||SAVE.pro>0;
+function nav(items,back,to){const b=to||$('tb');b.innerHTML='';b.classList.toggle('two',!to&&items.length>3&&!!back);items.forEach(([t,f,o={}],i)=>{const q=btn(b,'',f);q.className='nav'+(o.main?' hot':'')+(o.dim?' dim':'');const s=document.createElement('span');s.textContent=t;q.appendChild(s);if(o.sub){const e=document.createElement('small');e.textContent=o.sub;q.appendChild(e)}q.style.animationDelay=i*.05+'s';q.onpointerenter=()=>{TM.mood=o.mood||0};q.onfocus=()=>{TM.mood=o.mood||0}});if(back)btn(b,'Zurück',back).className='nav dim'}
 function toTitle(){playing=false;saveTime();$('menu').hidden=panel.hidden=true;$('title').hidden=false;$('title').classList.remove('bye');$('tsub').hidden=false;talk.on=false;frozen=false;TM.go=0;TM.mood=0;musicMode('calm');mainNav()}
 function mainNav(){$('tsub').textContent='Es wurde nie wieder Tag.';const c=canContinue(),l=[];
- if(c)l.push(['Fortsetzen',()=>leave(()=>start('level')),{main:1,sub:(SAVE.done?'Kapitel 1 geschafft':AREAS[SAVE.cp]||'Moorrand')+', '+fmt(SAVE.time)+', '+FLAMES()+(FLAMES()===1?' Flamme':' Flammen')}]);
+ if(c)l.push(['Fortsetzen',()=>leave(()=>start(SAVE.pro===1?'prolog':'level')),{main:1,sub:SAVE.pro===1?'Prolog, '+fmt(SAVE.time):(SAVE.done?'Kapitel 1 geschafft':AREAS[SAVE.cp]||'Moorrand')+', '+fmt(SAVE.time)+', '+FLAMES()+(FLAMES()===1?' Flamme':' Flammen')}]);
  l.push(['Neues Spiel',()=>c?askNew():fresh(),{main:!c,mood:c?2:0}],['Übungsräume',roomNav],['Einstellungen',()=>settings()]);nav(l)}
-function fresh(){leave(()=>{SAVE={...SAVE0,broken:[],bv:2};store('glutschal-save',SAVE);start('level',true)},3)}
+function fresh(){leave(()=>{SAVE={...SAVE0,broken:[],bv:2};SAVE.pro=1;store('glutschal-save',SAVE);start('prolog',true)},3)}
 function askNew(){$('tsub').textContent='Dein alter Spielstand geht dabei verloren.';nav([['Ja, neu beginnen',fresh,{main:1,mood:3}]],mainNav);TM.mood=2}
-function roomNav(){$('tsub').textContent='Zum Üben, ohne deinen Spielstand zu ändern.';nav([['Kampfplatz',()=>leave(()=>start('arena')),{sub:'Gegner in Runden'}],['Parcours',()=>leave(()=>start('parcours')),{sub:'Springen und dashen'}],['Laternenmann',()=>leave(()=>start('boss')),{sub:'Der Boss von Kapitel 1',mood:2}]],mainNav)}
+function roomNav(){$('tsub').textContent='Zum Üben, ohne deinen Spielstand zu ändern.';nav([['Prolog',()=>leave(()=>start('prolog',true,true)),{sub:'Wie alles begann'}],['Kampfplatz',()=>leave(()=>start('arena')),{sub:'Gegner in Runden'}],['Parcours',()=>leave(()=>start('parcours')),{sub:'Springen und dashen'}],['Laternenmann',()=>leave(()=>start('boss')),{sub:'Der Boss von Kapitel 1',mood:2}]],mainNav)}
 /* Abblenden, der Mond sieht noch einmal her */
 function leave(f,mood=2){if(TM.go)return;TM.go=1;TM.mood=mood;$('title').classList.add('bye');setTimeout(()=>{TM.go=0;f()},window.__manual?0:520)}
 addEventListener('pointermove',e=>{const p=local(e);TM.fx=p.x;TM.fy=p.y;TM.idle=0});addEventListener('pointerdown',e=>{const p=local(e);TM.fx=p.x;TM.fy=p.y;TM.idle=0},true);
@@ -78,7 +79,7 @@ function menuDraw(d){const M=TM,c=M.c,x=M.x,q=Math.min(2,devicePixelRatio||1);if
   if(blink)face(0,1);else{if(M.o<1){face(M.g,1);eyes(M.g,1-M.o)}face(M.f,M.o);eyes(M.f,M.o)}x.restore()}
  /* Schal glimmt, Funken steigen */const fl=.8+Math.sin(t*9)*.1+Math.sin(t*23)*.06,fg_=x.createRadialGradient(nx,ny,2,nx,ny,H*.3);fg_.addColorStop(0,`rgba(255,150,50,${.30*fl})`);fg_.addColorStop(1,'rgba(255,120,30,0)');x.globalCompositeOperation='lighter';x.fillStyle=fg_;x.fillRect(nx-H*.3,ny-H*.3,H*.6,H*.6);
  if(M.sp.length<26&&Math.random()<d*11)M.sp.push({x:nx-Math.random()*H*.14,y:ny+(Math.random()-.5)*H*.05,vx:-14-Math.random()*30,vy:-10-Math.random()*24,l:2.4,s:1+Math.random()*1.7});for(const p of M.sp){p.l-=d;p.x+=p.vx*d+Math.sin(t*3+p.y*.05)*.3;p.y+=p.vy*d;x.globalAlpha=Math.max(0,Math.min(1,p.l*.8));x.fillStyle=p.l>1.2?'#ffc25a':'#ff7a2a';x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}M.sp=M.sp.filter(p=>p.l>0);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
-function start(room,fresh){$('title').hidden=$('menu').hidden=panel.hidden=true;letGo();enter(room,fresh);fade=1;playing=true;tSave=time=0;musicMode('calm')}
+function start(room,fresh,prac){PRAC=!!prac;$('title').hidden=$('menu').hidden=panel.hidden=true;letGo();enter(room,fresh);fade=1;playing=true;tSave=time=0;musicMode('calm')}
 let tSave=0;function saveTime(){if(ROOM==='level'&&playing===false&&time>0){SAVE.time+=time;time=0;saveNow()}}
 function setMute(v){mute=v;store('glut-mute',mute);if(master)master.gain.value=mute?0:1}
 /* Regler per Finger auch bei gedrehtem Bild */

@@ -79,7 +79,7 @@ function startAttack(dir,cancel){
  if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=880;P.vx=0;P.dash=0;P.jumping=false;P.combo=0;snd(420,90,.22,'sawtooth',.05);return}
  if(!dir||dir==='down')dir=autoDir();P.adir=dir;
  if(dir==='side'){P.combo=P.comboT>0&&!soft?P.combo%3+1:1;if(I.x)P.face=P.wall?-P.wall:I.x}else P.combo=0;
- const big=P.combo===3;if(big&&SAVE.lflame)flameHit();P.atk=big?.24:.19;P.atkCd=big?.5:.3;P.comboT=P.atkCd+.28;
+ const big=P.combo===3;if(big&&SAVE.lflame&&!BARE)flameHit();P.atk=big?.24:.19;P.atkCd=big?.5:.3;P.comboT=P.atkCd+.28;
  swish(big?.8:1.1+P.combo*.08)}
 function atkRect(){if(P.adir==='spin')return R(P.x-62,P.y-34,146,92);if(P.adir==='up')return R(P.x-20,P.y-58,62,62);if(P.adir==='down')return R(P.x-20,P.y+P.h-14,62,56);if(P.slam)return R(P.x-14,P.y+8,50,52);
  const L=P.combo===3?74:62;return R(P.face>0?P.x+4:P.x+P.w-4-L,P.y-16,L,54)}
@@ -120,7 +120,7 @@ function step(dt){
  if(grab&&!P.wall){P.cling=.2;P.fly=false;snd(180,120,.05,'sine',.03);dust(P.x+(grab>0?22:0),P.y+20,4,'#8d7f7c',60)}
  P.wall=grab;if(P.ground){P.fly=false;P.coy=.1+1/240;P.hasDbl=true}
  if(P.charge<1&&P.dash<=0&&(P.ground||P.wall)){P.charge=Math.min(1,P.charge+dt/(P.wall?.3:C.recharge));if(P.charge>=1){snd(500,1000,.1,'sine',.035);dust(P.x+11,P.y+5,7,'#ffb347',80,.4,-60)}}
- P.hasDash=P.charge>=1;P.target=P.hasDash?findTarget():null;P.dbuf=I.dashP?.13:P.dbuf-dt;
+ P.hasDash=P.charge>=1&&!BARE;P.target=P.hasDash?findTarget():null;P.dbuf=I.dashP?.13:P.dbuf-dt;
  if(P.stuck>0&&P.buf>0)P.buf=.13;
  if(P.dbuf>0&&P.hasDash&&P.cool<=0&&P.stuck<=0){P.dbuf=0;P.fly=false;P.charge=0;P.hasDash=false;P.jumping=false;P.slam=false;P.atk=Math.min(P.atk,0);P.chg=0;whoosh();dust(P.x+11,P.y+20,10,'#ff8a2a',150);
   if(P.target){P.homing=P.target;P.face=P.target.x>P.x+11?1:-1;P.dash=0}else{let d=I.x||P.face;if(P.wall)d=-P.wall;P.face=d;P.dash=C.dashT;P.cool=C.dashT+.1;P.lock=0}}
@@ -134,7 +134,7 @@ function step(dt){
  if(P.buf>0&&P.stuck<=0&&!P.homing){
   if(P.coy>0){P.vy=-JV;P.jumping=true;P.coy=0;P.buf=0;P.dash=0;P.sq=1.16;dust(P.x+11,P.y+40,6,'#8d7f7c');snd(230,420,.08,'triangle',.05)}
   else if(P.wcoy>0){P.vy=-JV*.97;P.vx=-P.wdir*C.run*1.1;P.face=-P.wdir;P.lock=.12;P.fly=true;P.jumping=true;P.wcoy=0;P.wall=0;P.buf=0;P.dash=0;P.sq=1.16;dust(P.x+(P.wdir>0?22:0),P.y+30,8,'#8d7f7c');snd(260,480,.08,'triangle',.05)}
-  else if(P.hasDbl){P.vy=-Math.sqrt(2*G*C.dbl);P.hasDbl=false;P.jumping=true;P.buf=0;P.dash=0;P.sq=1.14;P.spin=.34;dust(P.x+11,P.y+40,10,'#ffb347',130);snd(340,640,.09,'triangle',.05)}}
+  else if(P.hasDbl&&!BARE){P.vy=-Math.sqrt(2*G*C.dbl);P.hasDbl=false;P.jumping=true;P.buf=0;P.dash=0;P.sq=1.14;P.spin=.34;dust(P.x+11,P.y+40,10,'#ffb347',130);snd(340,640,.09,'triangle',.05)}}
  if(P.homing){}
  else if(P.dash>0){P.dash-=dt;const k=Math.max(0,P.dash/C.dashT);P.vx=P.face*(C.run+(C.dashV-C.run)*Math.min(1,k*1.8));P.vy=0;P.gh=(P.gh||0)+1;if(P.gh%5===0)ghosts.push({x:P.x,y:P.y,f:P.face,l:.2})}
  else{

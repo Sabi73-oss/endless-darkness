@@ -82,13 +82,13 @@ let bflame=null,nameT=0,rage=0,gloom=0,fires=[];
 const FLAMES=()=>+!!SAVE.heart+ +!!SAVE.skill+ +!!SAVE.lflame;
 function flameAt(x,y,y1){bflame={x,y,y0:y,y1:y1??y,st:'wait',t:0,a:0,k:1}}
 function flameStep(dt){nameT-=dt;rage-=dt;const f=bflame;if(!f)return;f.t+=dt;const px=P.x+11,py=P.y+14;
- if(f.st==='rise'){const k=ease(f.t/1.7);f.y=f.y0+(f.y1-f.y0)*k;f.k=.35+.65*k;if(f.t>1.7){f.st='wait';f.t=0}}
- else if(f.st==='wait'){f.k=1;if(!P.dead&&!P.gone&&!talk.on&&P.ground&&Math.abs(px-f.x)<40&&Math.abs(py-f.y)<110){f.st='in';f.t=0;f.a=Math.atan2(f.y-py,f.x-px);f.d=Math.hypot(f.x-px,f.y-py);frozen=true;letGo();P.vx=0;P.atk=0;P.q='';P.slam=false;P.dash=0;P.inv=3;snd(130,520,1.5,'sine',.1);snd(196,784,1.6,'sine',.06,.1);noise(1.4,700,.08,'bandpass',0,1500)}}
+ if(f.st==='rise'){const k=ease(f.t/1.7);f.y=f.y0+(f.y1-f.y0)*k;f.k=.35+.65*k;if(f.t>1.7){f.st='wait';f.t=0;if(f.pro)frozen=false}else if(f.pro)frozen=true}
+ else if(f.st==='wait'){f.k=1;if(!P.dead&&!P.gone&&!talk.on&&P.ground&&(f.pro||Math.abs(px-f.x)<40&&Math.abs(py-f.y)<110)){f.st='in';f.t=0;f.a=Math.atan2(f.y-py,f.x-px);f.d=Math.hypot(f.x-px,f.y-py);frozen=true;letGo();P.vx=0;P.atk=0;P.q='';P.slam=false;P.dash=0;P.inv=3;snd(130,520,1.5,'sine',.1);snd(196,784,1.6,'sine',.06,.1);noise(1.4,700,.08,'bandpass',0,1500)}}
  else if(f.st==='in'){frozen=true;P.inv=Math.max(P.inv,.6);const k=Math.min(1,f.t/1.45),d=f.d*(1-ease(k))+4,a=f.a+k*k*11;f.x=px+Math.cos(a)*d*1.1;f.y=py-8*(1-k)+Math.sin(a)*d*.7;f.k=1-.62*ease(k);
   for(let i=0;i<2;i++){const u=Math.random()*6.28,r_=70+Math.random()*60;parts.push({x:px+Math.cos(u)*r_,y:py+Math.sin(u)*r_*.8,vx:-Math.cos(u)*r_*2.1,vy:-Math.sin(u)*r_*1.7,l:.45,m:.45,c:Math.random()<.5?'#ffb347':'#ffe2a0',s:3,g:0})}
   if(f.t>=1.45){f.st='burst';f.t=0;hitStop(.14);addTrauma(.75);buzz(60);thud(1);snd(262,1046,1.4,'sine',.1);snd(392,1568,1.6,'sine',.07,.08);for(let i=0;i<54;i++){const u=i/54*6.28,v=170+Math.random()*260;parts.push({x:px,y:py,vx:Math.cos(u)*v,vy:Math.sin(u)*v*.8,l:1,m:1,c:['#ffe2a0','#ffb347','#ff6a1a'][i%3],s:3+Math.random()*3,g:-20})}
-   P.max=P.max||5;P.hp=P.max;P.charge=1;P.hasDash=true;rage=7;groan(52,2.6,.13);if(ROOM==='level'){SAVE.lflame=true;saveNow()}}}
- else if(f.st==='burst'){frozen=true;if(f.t>1.5){bflame=null;frozen=false;const end=()=>{if(boss){boss.done=true;boss.fin=.6;for(const h of boss.A.h)h.off=true;nearT=0}};
+   P.max=P.max||5;P.hp=P.max;P.charge=1;P.hasDash=true;rage=7;groan(52,2.6,.13);if(f.pro)gotScarf();else if(ROOM==='level'){SAVE.lflame=true;saveNow()}}}
+ else if(f.st==='burst'){frozen=true;if(f.t>1.5){bflame=null;frozen=false;if(f.pro)return;const end=()=>{if(boss){boss.done=true;boss.fin=.6;for(const h of boss.A.h)h.off=true;nearT=0}};
   if(ROOM==='level')say('Laternenflamme',['Deine erste große Flamme. Du bist stärker geworden.','Jeder dritte Schlag in Folge wirft jetzt Feuer nach vorn.'],end);else end()}}}
 /* Flammenhieb: der dritte Schlag einer Kombo fliegt weiter */
 function flameHit(){fires.push({x:P.x+11+P.face*34,y:P.y+14,d:P.face,l:.4,h:new Set()});snd(320,140,.22,'sawtooth',.05);noise(.2,1100,.1,'bandpass',0,400)}

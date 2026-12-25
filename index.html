@@ -31,7 +31,7 @@ canvas{display:block}
 .nav{position:relative;background:none!important;border:0;border-radius:0;padding:0 26px 0 24px;min-height:44px;font:400 clamp(20px,6.4vh,27px)/1 Fell,Georgia,serif;color:#dfe5d2;text-align:left;text-shadow:0 1px 3px #040a09;display:flex;flex-direction:column;justify-content:center;gap:2px;animation:in .45s both}
 .nav small{font:400 13px/1.2 Georgia,serif;color:#aebba6}
 .nav::before{content:'';position:absolute;left:2px;top:50%;width:9px;height:9px;border-radius:50% 0 50% 50%;transform:translateY(-50%) rotate(-45deg) scale(0);background:#ff9a3a;box-shadow:0 0 12px 3px rgba(255,120,30,.65);transition:transform .16s}
-.nav.hot{color:#ffdca8}.nav.dim{color:#aebba6;font-size:clamp(17px,5.4vh,21px)}
+#title #tb.two{display:grid;grid-template-columns:max-content max-content;column-gap:18px}.nav.hot{color:#ffdca8}.nav.dim{color:#aebba6;font-size:clamp(17px,5.4vh,21px)}
 .nav.hot::before,.nav:hover::before,.nav:active::before,.nav:focus-visible::before{transform:translateY(-50%) rotate(-45deg) scale(1)}
 .nav:hover,.nav:active,.nav:focus-visible{color:#ffc27a;outline:0}
 #tb:has(.nav:hover) .hot:not(:hover)::before{transform:translateY(-50%) rotate(-45deg) scale(0)}
@@ -85,6 +85,7 @@ input[type=range]::-moz-range-track{height:7px;background:#14211c;border:1px sol
 <script src="level.js"></script>
 <script src="foes.js"></script>
 <script src="boss.js"></script>
+<script src="pro.js"></script>
 <script src="art.js"></script>
 <script src="ui.js"></script>
 <script src="main.js"></script>
