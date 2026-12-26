@@ -21,7 +21,7 @@ function relight(q){const b=boss;q.on=true;q.t=0;bossAmb(litN());dust(q.x+30,q.y
 const OPEN=['rest','blind','suckR','caught'];
 function hitBoss(d,fx,how){if(boss.kind)return kHit(d,fx,how);const b=boss,open=OPEN.includes(b.st);if(open)d=d>1?3:2;else if(how==='side'||how==='slam')d=1;if(!open)b.poke++;b.hp-=d;b.flash=.1;b.shake=.14;hitStop(d>1?.07:.045);addTrauma(d>1?.3:.16);buzz(d>1?16:9);cutSound(d>1);const x=b.x+(fx<b.x?-14:14),y=how==='up'?b.y-60:lim(P.y+14,b.y-130,b.y-20);
  cuts.push({x,y,a:how==='up'?-1.4:how==='side'?(P.combo===2?-.45:.5):1.5,l:.14,m:.14,b:d>1});for(let i=0;i<9;i++)parts.push({x,y,vx:(Math.random()-.5)*300,vy:-60-Math.random()*190,l:.6,m:.6,c:i%3?'#5a4a34':'#dfe8dc',s:2+Math.random()*3,g:560});
- if(b.hp<=0&&b.st!=='dead'){b.st='dead';b.t=0;b.n=0;b.al=1;b.lan=null;waves=[];if(ROOM==='level'){SAVE.boss=true;saveNow()}addTrauma(.8);hitStop(.18);buzz(60);groan(110,1.8,.12);musicMode('calm')}return'boss'}
+ if(b.hp<=0&&b.st!=='dead'){b.st='dead';b.t=0;b.n=0;b.al=1;b.lan=null;waves=[];if(ROOM==='level'){SAVE.boss=true;saveNow()}addTrauma(.8);hitStop(.18);buzz(60);groan(110,1.8,.12);musicMode('sieg')}return'boss'}
 function bossAct(st,t){const b=boss;b.st=st;b.t=b.tm=t;b.hitDone=false;b.n=0}
 /* Schlagflaeche vor ihm, nach hinten nur ein kleines Stueck */
 const bhit=(r0,r1,y0,y1)=>{const b=boss;if(b.hitDone)return;const x0=b.x+b.f*r0,x1=b.x+b.f*r1;if(over({x:P.x+3,y:P.y+3,w:P.w-6,h:P.h-4},R(Math.min(x0,x1),b.y-y0,Math.abs(x1-x0),y0-y1)))b.hitDone=hurt(1,b.x)};
