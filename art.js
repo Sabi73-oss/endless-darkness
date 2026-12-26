@@ -268,4 +268,4 @@ function draw(){wallFit();const t=performance.now()/1000;if(g.isGL)g.begin();g.s
  g.save();g.translate(ox,oy);g.globalCompositeOperation='lighter';if(!P.dead&&!P.gone&&P.hasDash&&!(outE?.plain&&ended>.8)){const s=scarf[8];gi('warm',s.x,s.y,46,30,.3)}g.globalCompositeOperation='source-over';
  g.globalAlpha=1;g.restore();
  for(let i=0;i<12;i++){const px=((i*173+t*(8+i%4*5)-cam.x*.35)%(VW+60)+VW+60)%(VW+60)-30,py=(i*97+Math.sin(t*.6+i)*24)%(VH*.75),a=.2+.3*Math.sin(t*1.5+i*2.1);if(a<=0)continue;g.globalAlpha=a;g.fillStyle=i%4?'#ffb265':'#d8e8cc';g.beginPath();g.arc(px,py,1.2+i%3*.4,0,7);g.fill()}g.globalAlpha=1;
- ART.asche(t);ART.fg(t);g.setTransform(dpr,0,0,dpr,0,0);ui(t);if(g.isGL)g.flush()}
+ ART.asche(t);ART.fg(t);g.setTransform(dpr,0,0,dpr,0,0);if(!ohneUI)ui(t);if(g.isGL)g.flush()}
