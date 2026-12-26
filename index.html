@@ -71,6 +71,13 @@ input[type=range]::-moz-range-track{height:7px;background:#14211c;border:1px sol
 .tog i{width:46px;height:20px;border:2px solid #0a0f0c;box-shadow:0 0 0 1px #8d8059;background:#14211c;border-radius:2px;position:relative;transition:background .15s}.tog i::after{content:'';position:absolute;left:3px;top:1.5px;width:13px;height:13px;background:#77806f;border-radius:50% 0 50% 50%;transform:rotate(-45deg);transition:left .15s,background .15s}
 .tog[aria-pressed=true] i{background:#8a3a12}.tog[aria-pressed=true] i::after{left:26px;background:#ffd48a;box-shadow:0 0 10px 2px rgba(255,140,40,.7)}
 #app.rot #panel{touch-action:pan-x}#app.rot input{touch-action:none}
+#menu.wahl{gap:clamp(10px,4vh,22px);background:radial-gradient(circle at 50% 55%,rgba(60,22,8,.8),rgba(5,10,9,.95) 62%)}
+.zwei{gap:clamp(18px,5vw,56px)}button.karte{width:clamp(190px,30vw,250px);padding:14px 16px 16px;background:rgba(10,18,15,.72);border:2px solid #6d5a37;border-radius:3px;box-shadow:0 0 0 3px #0a0f0c;transition:transform .25s,opacity .3s,border-color .2s;animation:auf .5s both}
+button.karte+button.karte{animation-delay:.12s}@keyframes auf{from{opacity:0;transform:translateY(14px)}}
+button.karte:active,button.karte:hover,button.karte:focus-visible{background:rgba(52,24,12,.85);border-color:#e0a050;outline:0}
+button.karte b{font-size:23px}button.karte small{font:400 15px Georgia,serif;line-height:1.3;margin-top:5px}
+.zwei:has(.ja) .karte:not(.ja){opacity:.18;transform:scale(.94)}button.karte.ja{border-color:#ffc27a;transform:scale(1.05);box-shadow:0 0 0 3px #0a0f0c,0 0 46px 6px rgba(255,120,30,.55)}
+.right:has(.fl:nth-child(4)){flex:0 0 min(400px,54vw)}.flames:has(.fl:nth-child(4)):not(.zwei){flex-wrap:wrap;gap:8px 10px}.flames:has(.fl:nth-child(4)):not(.zwei) .fl{width:min(118px,16.5vw)}.flames:has(.fl:nth-child(4)):not(.zwei) canvas{width:clamp(48px,16vh,74px)}.flames:has(.fl:nth-child(4)):not(.zwei) b{font-size:16px}.flames:has(.fl:nth-child(4)):not(.zwei) small{font-size:12px}
 </style>
 </head>
 <body>
@@ -86,6 +93,7 @@ input[type=range]::-moz-range-track{height:7px;background:#14211c;border:1px sol
 <script src="foes.js"></script>
 <script src="boss.js"></script>
 <script src="pro.js"></script>
+<script src="wald.js"></script>
 <script src="art.js"></script>
 <script src="ui.js"></script>
 <script src="main.js"></script>

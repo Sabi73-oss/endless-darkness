@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Spielstand ---------- */
-const SAVE0={cp:-1,hpMax:5,skill:false,heart:false,rune:false,gate:false,broken:[],met:0,time:0,deaths:0,boss:false,done:false,lflame:false,pro:0,pcp:-1};
-let SAVE={...SAVE0,...load('glutschal-save',{})};if(!Array.isArray(SAVE.broken))SAVE.broken=[];if(SAVE.bv!==2){SAVE.bv=2;SAVE.boss=false;SAVE.done=false}if(SAVE.boss&&!SAVE.lflame)SAVE.after=0;const saveNow=()=>{if(!SIM&&(ROOM==='level'||ROOM==='prolog'&&!PRAC))store('glutschal-save',{...SAVE,time:SAVE.time+time})};
+const SAVE0={cp:-1,hpMax:5,skill:false,heart:false,rune:false,gate:false,broken:[],met:0,time:0,deaths:0,boss:false,done:false,lflame:false,chap:1,cp2:-1,boss2:false,flame2:false,kette:false,cur:'sichel',heart2:false,rune2:false,done2:false,up1:'',up2:'',pro:0,pcp:-1};
+let SAVE={...SAVE0,...load('glutschal-save',{})};if(!Array.isArray(SAVE.broken))SAVE.broken=[];if(SAVE.bv!==2){SAVE.bv=2;SAVE.boss=false;SAVE.done=false}if(SAVE.boss&&!SAVE.lflame)SAVE.after=0;const saveNow=()=>{if(!SIM&&(STORY()||ROOM==='prolog'&&!PRAC))store('glutschal-save',{...SAVE,time:SAVE.time+time})};
 /* ---------- Bau-Helfer ----------
  Der Zeiger X,Y wandert nach rechts. E = fester Boden, pier/branch = Plattform von unten durchspringbar */
 let X=0,Y=400,LV=null;const BOT=1500;
@@ -106,18 +106,18 @@ function wcRoom(x0,x1,y0,y1,n){buildLevel();const H_=(x,y)=>sol(x,y-620,34,620,'
 function buildArena(){wcRoom(6290,7250,140,140,'Kampfplatz');LV.ents=[];LV.gy=140}
 function buildBossRoom(){wcRoom(25478,26860,-204,-204,'Laternenmann');LV.ents=[];const bx=25558;LV.boss={x0:bx+60,x1:bx+1200,y:-204,at:bx+770,trig:bx+330}}
 function buildParcours(){wcRoom(12834,16830,140,-420,'Parcours');const y=-420;LV.ents=LV.ents.filter(e=>e.t==='shrine'&&e.x>12834&&e.x<16830);LV.ents.unshift({t:'shrine',x:13010,y:140});LV.ents.push({t:'shrine',x:15760,y});LV.ents.forEach((e,i)=>e.i=i);ent('door',16700,y)}
-function enter(room,fresh){ROOM=room;({level:buildLevel,arena:buildArena,parcours:buildParcours,boss:buildBossRoom,prolog:buildProlog})[room]();BARE=room==='prolog';if(!BARE)wcPrep();ART.tl=BARE?ART.tp:ART.tw;ART.by=undefined;
+function enter(room,fresh){ROOM=room;({level:buildLevel,arena:buildArena,parcours:buildParcours,boss:buildBossRoom,prolog:buildProlog,wald:buildWald,boss2:buildBoss2})[room]();BARE=room==='prolog';const wd=room==='wald'||room==='boss2';if(!BARE&&!wd)wcPrep();ART.tl=BARE?ART.tp:wd?ART.tv:ART.tw;ART.by=undefined;
  for(const s of LV.solids){s.nl=LV.solids.some(o=>o!==s&&o.x+o.w>=s.x-1&&o.x<s.x&&Math.abs(o.y-s.y)<3);s.nr=LV.solids.some(o=>o!==s&&o.x<=s.x+s.w+1&&o.x+o.w>s.x+s.w&&Math.abs(o.y-s.y)<3)}
  {const big=o=>!['gate','boards','hedge','pal','trunk'].includes(o.k),cut=(a,b,L)=>{let r=[[a,b]];for(const[c,d]of L)r=r.flatMap(([p,q])=>d<=p||c>=q?[[p,q]]:[[p,c],[d,q]].filter(z=>z[1]-z[0]>3));return r};
   for(const s of LV.solids){const O=LV.solids.filter(o=>o!==s&&big(o));s.in=big(s)&&O.some(o=>o.k===s.k&&o.x<=s.x&&o.x+o.w>=s.x+s.w&&o.y<=s.y&&o.y+o.h>=s.y+s.h);const y=[s.y,s.y+s.h],S=(x)=>cut(...y,O.filter(o=>o.x<x&&o.x+o.w>x).map(o=>[o.y,o.y+o.h]));const hi=x=>O.some(o=>o.x<x&&o.x+o.w>x&&o.y<s.y-20&&o.y+o.h>s.y+60);s.dL=hi(s.x-2);s.dR=hi(s.x+s.w+2);s.eL=S(s.x-2);s.eR=S(s.x+s.w+2);s.eB=cut(s.x,s.x+s.w,O.filter(o=>o.y<=s.y+s.h+2&&o.y+o.h>s.y+s.h+2).map(o=>[o.x,o.x+o.w]))}}
  for(const s of LV.solids)s.wet=LV.waters.some(w=>s.x+s.w/2>w.x&&s.x+s.w/2<w.x+w.w&&s.y>w.y);
  ART.forget();if(g.isGL)for(const n in IMG)g.tex(IMG[n]);
- solids=LV.solids;ows=LV.ows;spikes=LV.spikes;waters=LV.waters;FALL=LV.fall;dummies=LV.wisps.map(([x,y])=>({x,y,r:17,dead:0}));parts=[];ghosts=[];cuts=[];floaters=[];boss=null;ended=0;area=null;areaT=0;talk.on=false;frozen=false;
- for(const e of LV.ents){if(e.t==='gate'||e.t==='boards'){e.s=sol(e.x,e.y,e.w,e.h,e.t,{door:1,slick:e.t==='gate'?1:0});e.hp=1;if(room==='level'&&(e.t==='gate'?SAVE.gate:SAVE.broken.includes(e.id))){e.s.off=true;e.gone=1}}if(room==='level'&&((e.t==='heart'&&SAVE.heart)||(e.t==='skill'&&SAVE.skill)))e.gone=1;if(e.t==='lever'&&SAVE.gate)e.on=1}
- spukInit();gloom=0;cpNow=room==='level'&&!fresh?Math.min(SAVE.cp,shrines().length-1):BARE&&!fresh&&!PRAC?Math.min(SAVE.pcp??-1,shrines().length-1):-1;P.face=1;const c=shrines()[cpNow];for(const s of shrines())if(s.i<=cpNow)s.lit=1;const[x,y]=c?[c.x+34,c.y-P.h]:LV.start;place(x,y);P.sit=c?1.1:0;reset();cam.x=P.x+60;cam.y=camY=P.y-20;look=60;if(room==='level'&&SAVE.boss)LV.bossGone=1}
+ solids=LV.solids;ows=LV.ows;spikes=LV.spikes;waters=LV.waters;FALL=LV.fall;dummies=LV.wisps.map(([x,y])=>({x,y,r:17,dead:0})).concat((LV.haken||[]).map(([x,y])=>({x,y,r:14,dead:0,hook:1})));flecken=[];parts=[];ghosts=[];cuts=[];floaters=[];boss=null;ended=0;area=null;areaT=0;talk.on=false;frozen=false;
+ for(const e of LV.ents){if(e.t==='ranke')e.s=sol(e.x,e.y,e.w,e.h,'ranke',{door:1,slick:1,nt:1});if(e.t==='waffe'&&SAVE.kette&&room==='wald')e.gone=1;if(e.t==='heart2'&&SAVE.heart2)e.gone=1;if(e.t==='gate'||e.t==='boards'){e.s=sol(e.x,e.y,e.w,e.h,e.t,{door:1,slick:e.t==='gate'?1:0});e.hp=1;if(room==='level'&&(e.t==='gate'?SAVE.gate:SAVE.broken.includes(e.id))){e.s.off=true;e.gone=1}}if(room==='level'&&((e.t==='heart'&&SAVE.heart)||(e.t==='skill'&&SAVE.skill)))e.gone=1;if(e.t==='lever'&&SAVE.gate)e.on=1}
+ spukInit();gloom=0;cpNow=room==='level'&&!fresh?Math.min(SAVE.cp,shrines().length-1):room==='wald'&&!fresh?Math.min(SAVE.cp2??-1,shrines().length-1):BARE&&!fresh&&!PRAC?Math.min(SAVE.pcp??-1,shrines().length-1):-1;P.face=1;const c=shrines()[cpNow];for(const s of shrines())if(s.i<=cpNow)s.lit=1;const[x,y]=c?[c.x+34,c.y-P.h]:LV.start;const place_={x,y};place(x,y);P.sit=c?1.1:0;reset();cam.x=P.x+60;cam.y=camY=P.y-20;look=60;if(room==='level'&&SAVE.boss||room==='wald'&&SAVE.boss2)LV.bossGone=1;if(room==='wald'){for(const e of LV.ents)if(cpNow>=0&&e.x<place_.x-60){if(e.t==='ranke'){e.gone=1;e.burn=9;e.s.off=true}if(e.t==='baum'){e.burn=9;e.a=1.571;e.liegt=1;stamm(e)}if(e.t==='meiler'){e.lit=1;e.t0=9}}}if(room==='boss2'){SAVE.kette||(P.leih=1)}}
 /* Gegner neu aufstellen, Leben voll */
-function reset(){for(const a of LV.areas)if(a.n!=='Die Gruft'&&!a.fix)a.amb=[246,248,244];P.hp=P.max=ROOM==='level'?SAVE.hpMax:5;P.inv=.6;embers=0;shots=[];waves=[];foes=[];boss=null;fires=[];nameT=0;bflame=null;if(ROOM==='level'&&SAVE.boss&&!SAVE.lflame)flameAt(26250,-262);for(const f of LV.foes)spawnFoe(f);for(const o of ows)if(o.k[0]==='c'){o.t=0;o.off=false;o.sh=0}for(const s of solids)if(s.hedge)s.off=true;arenaWave=0;arenaPause=.8;fxReset();if(LV.boss&&!LV.bossGone&&!(ROOM==='level'&&SAVE.boss))bossInit();musicMode('calm')}
-function onDeath(){if(ROOM==='level'||ROOM==='prolog'&&!PRAC)SAVE.deaths++;const c=shrines()[cpNow];const[x,y]=c?[c.x+34,c.y-P.h]:LV.start;P.face=1;const w=arenaWave;place(x,y);P.dead=0;reset();if(ROOM==='arena')arenaWave=Math.max(0,w-1);talk.on=frozen=false;P.sit=c?.9:0;cam.x=P.x+60;cam.y=camY=P.y-20;saveNow()}
+function reset(){for(const a of LV.areas)if(a.n!=='Die Gruft'&&!a.fix)a.amb=[246,248,244];P.hp=P.max=STORY()?SAVE.hpMax:ROOM==='boss2'?6:5;flecken=[];if(LV.schilde)LV.schilde=[];P.inv=.6;embers=0;shots=[];waves=[];foes=[];boss=null;fires=[];nameT=0;bflame=null;if(ROOM==='level'&&SAVE.boss&&!SAVE.lflame)flameAt(26250,-262);if(ROOM==='wald'&&SAVE.boss2&&!SAVE.flame2)flameAt(21220,-262);for(const f of LV.foes)spawnFoe(f);for(const o of ows)if(o.k[0]==='c'){o.t=0;o.off=false;o.sh=0}for(const s of solids)if(s.hedge)s.off=true;arenaWave=0;arenaPause=.8;fxReset();if(LV.boss&&!LV.bossGone&&!(ROOM==='level'&&SAVE.boss)&&!(ROOM==='wald'&&SAVE.boss2))ROOM==='wald'||ROOM==='boss2'?kInit():bossInit();musicMode('calm')}
+function onDeath(){if(STORY()||ROOM==='prolog'&&!PRAC)SAVE.deaths++;const c=shrines()[cpNow];const[x,y]=c?[c.x+34,c.y-P.h]:LV.start;P.face=1;const w=arenaWave;place(x,y);P.dead=0;reset();if(ROOM==='arena')arenaWave=Math.max(0,w-1);talk.on=frozen=false;P.sit=c?.9:0;cam.x=P.x+60;cam.y=camY=P.y-20;saveNow()}
 /* ---------- Gespraeche ---------- */
 const talk={on:false,l:[],i:0,who:'',t:0,after:null};
 const say=(who,l,after)=>{Object.assign(talk,{on:true,who,l,i:0,t:0,after});frozen=true;letGo();P.vx=0;voxTalk()};
@@ -129,35 +129,44 @@ const LINES=[[
  ['Dein Schal zieht nach rechts.','Hier geht aber gar kein Wind.']],[
  ['Du bist weit gekommen. Oder sie hat dich weit gebracht.','Dort drüben wartet der Laternenmann. Er erträgt kein anderes Licht mehr.'],
  ['Er wird die Laternen ausblasen. Aber du trägst ja Feuer.','Hass ihn nicht. Er wollte nur, dass alle nach Hause finden.'],
- ['Frag deine Flamme, warum der Mond das getan hat.','Und achte darauf, wie lange sie braucht, um zu antworten.']]];
+ ['Frag deine Flamme, warum der Mond das getan hat.','Und achte darauf, wie lange sie braucht, um zu antworten.']],[
+ ['Du riechst nach Rauch. Alle, die hier ankommen, riechen nach Rauch.','Sie wollte es den Kindern nur warm machen.'],
+ ['Eine Flamme hat zu ihr gesprochen. Mehr Holz, hat sie gesagt.','Immer nur ein bisschen mehr.'],
+ ['Und deine?','Hat sie schon um etwas gebeten?']]];
 function nearest(t,d){let b=null;for(const e of LV.ents)if(e.t===t&&!e.gone&&Math.abs(e.x+(e.w||0)/2-P.x-11)<d&&Math.abs(e.y-P.y-P.h)<70)b=e;return b}
 let canTalk=null;
 function interact(){if(!canTalk||foes.some(f=>f.st!=='die'&&Math.abs(f.x-P.x)<150&&Math.abs(f.y-P.y)<90))return false;const e=canTalk;P.face=e.x>P.x?1:-1;
  if(e.t==='npc'){const seen=e.said?1:0;e.said=1;e.n_=(e.n_??-1)+1;say('Fährfrau',LINES[e.id][Math.min(e.n_,2)]);return true}
- if(e.t==='rune'){if(!e.read){e.read=1;SAVE.rune=true;saveNow();snd(300,600,.6,'sine',.06)}say('Runenstein',['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);return true}
+ if(e.t==='rune'){if(!e.read){e.read=1;SAVE[e.id===2?'rune2':'rune']=true;saveNow();snd(300,600,.6,'sine',.06)}say('Runenstein',e.id===2?['Siebzehn Namen. Darunter siebzehn Schals.','Unter dem letzten ist noch Platz.']:['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);return true}
  if(e.t==='altar'){takeScarf(e);return true}return false}
-function finish(){if(ended)return;ended=.01;frozen=true;SAVE.done=ROOM==='level'||SAVE.done;saveNow();snd(98,147,1.6,'sine',.09);snd(147,196,1.8,'sine',.05,.2)}
+function finish(){if(ended)return;ended=.01;frozen=true;if(ROOM==='level')SAVE.done=true;if(ROOM==='wald')SAVE.done2=true;saveNow();snd(98,147,1.6,'sine',.09);snd(147,196,1.8,'sine',.05,.2)}
 /* ---------- Gegenstaende und Umgebung ---------- */
 let floaters=[],pick=null;
 const secrets=()=>+SAVE.heart+ +SAVE.skill+ +SAVE.rune;
-function targets(){const l=foeTargets();if(LV.spuk)l.push(...spukTargets());if(boss)l.push(...bossTargets());for(const e of LV.ents)if(e.t==='boards'&&!e.gone)l.push({x:e.x-6,y:e.y,w:e.w+12,h:e.h,o:e,hit(){smash(e);return'soft'}});
- for(const q of shots)if(!q.back)l.push({x:q.x-13,y:q.y-13,w:26,h:26,o:q,hit(){q.back=true;q.l=3;if(q.coal&&boss){const a=boss.x-q.x,b=boss.y-boss.hip-90-q.y,l=Math.hypot(a,b)||1;q.g=0;q.vx=a/l*520;q.vy=b/l*520}else{q.vx=-q.vx*2;q.vy=-q.vy*2}snd(700,1500,.14,'triangle',.08);hitStop(.05);addTrauma(.15);dust(q.x,q.y,12,'#e3c2ff',200,.4);return'soft'}});return l}
-const hurtBoxes=()=>targets().filter(t=>t.o.t!=='boards');
+function targets(){const l=foeTargets();if(LV.lifts)l.push(...waldTargets());if(LV.spuk)l.push(...spukTargets());if(boss)l.push(...bossTargets());for(const e of LV.ents)if(e.t==='boards'&&!e.gone)l.push({x:e.x-6,y:e.y,w:e.w+12,h:e.h,o:e,hit(){smash(e);return'soft'}});
+ for(const q of shots)if(!q.back)l.push({x:q.x-13,y:q.y-13,w:26,h:26,o:q,hit(){q.back=true;q.l=3;if(q.coal&&boss){const a=boss.x-q.x,b=boss.y-boss.hip-(boss.kind?110:90)-q.y,l=Math.hypot(a,b)||1;q.g=0;q.vx=a/l*520;q.vy=b/l*520}else{q.vx=-q.vx*2;q.vy=-q.vy*2}snd(700,1500,.14,'triangle',.08);hitStop(.05);addTrauma(.15);dust(q.x,q.y,12,'#e3c2ff',200,.4);return'soft'}});return l}
+const hurtBoxes=()=>targets().filter(t=>!['boards','ranke','baum','meiler'].includes(t.o.t));
 const smash=e=>{if(e.gone)return;thud(.6);noise(.16,1200,.16);addTrauma(.25);e.gone=1;e.s.off=true;nearT=0;for(const k of[.25,.5,.8])dust(e.x+12,e.y+e.h*k,11,'#8a6a4a',240,.8);hitStop(.06);if(ROOM==='level'){SAVE.broken.push(e.id);saveNow()}};
+/* Boot: wartet am Steg, rudert hinueber, wartet, kommt zurueck. Jeder Ruderschlag schiebt */
+const BOOTT=6.2,BOOTW=1.5;
+function bootU(tm){const z=2*(BOOTT+BOOTW),q=((tm%z)+z)%z,h=q<z/2?0:1,u=lim((q-h*z/2-BOOTW)/BOOTT,0,1),s=u*u*u*(u*(u*6-15)+10),st=u>0&&u<1?1:0;return{x:h?1-s:s,d:h?-1:1,st,u,v:st?30*u*u*(1-u)*(1-u)/1.875:0}}
+const bootX=(m,tm)=>m.a+(m.b-m.a)*bootU(tm).x;
 function worldStep(dt){
+ /* Wahl nachholen, falls sie noch offen ist (alter Spielstand, App geschlossen) */
+ if(STORY()&&!wahlAn&&!frozen&&!talk.on&&!bflame&&!P.dead&&P.ground&&time>1.2&&(!boss||boss.done)){if(SAVE.lflame&&!SAVE.up1)wahl(1,()=>{});else if(SAVE.flame2&&!SAVE.up2)wahl(2,()=>{})}
  /* Die Flamme meldet sich zu Beginn und nach dem Laternenmann */
  if(ROOM==='level'&&!window.__manual&&!talk.on&&!P.dead&&P.ground){if(!SAVE.intro&&P.x<400&&time>.9&&!frozen){SAVE.intro=1;saveNow();say('Die Flamme',['Er hat die Sonne verschluckt.','Aber nicht alles von ihr.','Finde den Rest. Bring ihn mir.'])}
   else if(SAVE.lflame&&!SAVE.after&&!bflame&&!frozen&&(!boss||boss.done)){SAVE.after=1;saveNow();say('Die Flamme',['So warm waren wir lange nicht.','Schau nicht hinauf.','Weiter. Es gibt noch mehr.'])}}
- areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=ROOM==='prolog'?0:3.4;if(ROOM==='level'||ROOM==='prolog')snd(220,330,1.4,'sine',.04)}}
+ if(!(voice.t>.3&&areaT>3.3))areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=ROOM==='prolog'?0:3.4;if(STORY()||ROOM==='prolog')snd(220,330,1.4,'sine',.04)}}
  for(let i=0;i<3;i++)amb[i]+=(a.amb[i]*(1-.34*gloom)-amb[i])*Math.min(1,dt*(1.2+gloom));
  if(P.sit>0){P.sit-=dt;if(I.x||I.jumpP||I.dashP||I.atkP)P.sit=0}
  /* treibende Boote */
- for(const o of ows)if(o.mv){const m=o.mv,nx=(m.a+m.b)/2-Math.cos(time*m.w)*(m.b-m.a)/2,d=nx-o.x;o.x=nx;if(P.on===o&&P.ground&&!P.dead){P.x+=d;P.ox+=d}}
+ for(const o of ows)if(o.mv){const m=o.mv,nx=bootX(m,time),d=nx-o.x;o.x=nx;if(P.on===o&&P.ground&&!P.dead){P.x+=d;P.ox+=d}}
  /* morsche Planken */
- for(const o of ows)if(o.k[0]==='c'){if(!o.off&&!o.t&&P.on===o&&P.ground){o.t=.55;noise(.18,900,.07);snd(160,120,.2,'sawtooth',.02)}if(o.t>0){o.t-=dt;if(!o.off){o.sh=1;if(Math.random()<.2)dust(o.x+Math.random()*o.w,o.y+12,1,'#8a6a4a',50,.5)}if(o.t<=0){if(!o.off){o.off=true;o.t=2.6;dust(o.x+o.w/2,o.y+8,14,'#6a4e38',150,.8);noise(.2,700,.1)}else{o.off=false;o.t=0;o.sh=0}nearT=0}}}
+ for(const o of ows)if(o.k[0]==='c'){if(!o.off&&!o.t&&P.on===o&&P.ground){o.t=.55;if(o.k==='cbrand')noise(.4,900,.1,'bandpass',0,2200);else{noise(.18,900,.07);snd(160,120,.2,'sawtooth',.02)}}if(o.t>0){o.t-=dt;if(!o.off){o.sh=1;if(Math.random()<.2)dust(o.x+Math.random()*o.w,o.y+12,1,'#8a6a4a',50,.5)}if(o.t<=0){if(!o.off){o.off=true;o.t=2.6;dust(o.x+o.w/2,o.y+8,14,'#6a4e38',150,.8);noise(.2,700,.1)}else{o.off=false;o.t=0;o.sh=0}nearT=0}}}
  canTalk=nearest('npc',64)||(BARE&&nearest('altar',66))||nearest('rune',50);doorStep(dt);
  for(const e of LV.ents){if(e.sh>0)e.sh-=dt;const d=Math.abs(e.x-P.x-11),dy=Math.abs(e.y-P.y-P.h);
-  if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(ROOM==='level'?e.i>cpNow:e.i>cpNow){cpNow=e.i;SAVE.cp=ROOM==='level'?e.i:SAVE.cp;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);if(ROOM==='prolog')snd(147,131,1.1,'sine',.07);else{snd(300,600,.5,'sine',.08);snd(450,900,.6,'sine',.06,.12)}buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);snd(400,700,.3,'sine',.05)}}
+  if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(e.i>cpNow){cpNow=e.i;if(ROOM==='level')SAVE.cp=e.i;if(ROOM==='wald')SAVE.cp2=e.i;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);if(ROOM==='prolog')snd(147,131,1.1,'sine',.07);else{snd(300,600,.5,'sine',.08);snd(450,900,.6,'sine',.06,.12)}buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);snd(400,700,.3,'sine',.05)}}
   if((e.t==='heart'||e.t==='skill')&&!e.gone&&!P.dead&&d<34&&dy<60){e.gone=1;hitStop(.1);addTrauma(.3);dust(e.x,e.y-40,40,'#ffb347',220,1.1,-80);snd(260,520,.5,'sine',.1);snd(390,780,.7,'sine',.08,.15);snd(520,1040,.9,'sine',.07,.3);buzz(30);
    if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Herzkohle',['Sie schlägt noch.'])}else{SAVE.skill=true;P.charge=1;say('Glutwirbel',['Halt ihn fest. Dann lass los.'])}saveNow()}
   if(e.t==='lever'&&!e.on&&d<50&&dy<60&&(P.atk>0||d<20)){e.on=1;SAVE.gate=true;saveNow();thud(.7);addTrauma(.3);snd(90,60,.8,'sawtooth',.05);for(const q of LV.ents)if(q.t==='gate'){q.open=.01}}
@@ -168,7 +177,7 @@ function worldStep(dt){
 
  /* leiser Hinweis: aus der Grube steigen Funken, solange die Kohle noch dort liegt */
  if(ROOM==='level'&&!SAVE.heart&&Math.abs(P.x-2790)<620&&Math.random()<dt*7){const x=2700+Math.random()*70,u=Math.random();parts.push({x,y:440-u*150,vx:14+Math.random()*16,vy:-46-Math.random()*40,l:2.2,m:2.2,c:u<.5?'#ffb347':'#ff7a2a',s:2+Math.random()*2,g:-14})}
- foesStep(dt);if(boss)bossStep(dt);flameStep(dt);firesStep(dt);spukStep(dt);proStep(dt);
+ foesStep(dt);if(boss)bossStep(dt);flameStep(dt);firesStep(dt);spukStep(dt);proStep(dt);waldStep(dt);if(LV.lifts){fleckenStep(dt);schildStep(dt)}else if(flecken.length)fleckenStep(dt);spurStep();if(wpnT>0)wpnT-=dt;
  if(ROOM==='arena'&&!P.dead&&!foes.length){arenaPause-=dt;if(arenaPause<=0){const w=WAVES[arenaWave%WAVES.length];arenaPause=1.2;const r=P.x<LV.x0+480;w.forEach((k,i)=>spawnFoe({k,x:LV.x0+(r?860-i*120:100+i*120),y:LV.gy,f:r?-1:1,rise:1}));arenaWave++}}
- if(ended){ended+=dt;if(ended>1.7&&ended<90){ended=99;ROOM==='prolog'?proDone():showEnd()}}}
+ if(ended){ended+=dt;if(ended>torEnde()&&ended<90){const o=outE;ended=99;ROOM==='prolog'?proDone():ROOM==='level'?levelDone():showEnd()}}}
 const WAVES=[['drowned'],['crawler','crawler'],['drowned','drowned'],['witch'],['guard'],['witch','drowned'],['guard','drowned'],['guard','witch']];

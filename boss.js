@@ -12,14 +12,14 @@ function bossInit(){const A=LV.boss;if(!A.h){A.h=[sol(A.x0-60,A.y-620,34,620,'he
  boss={x:A.at,y:A.y,f:-1,hip:-10,st:'sleep',t:0,tm:0,hp:80,max:80,flash:0,shake:0,ph:1,done:false,A,age:0,walk:0,cd:.7,last:'',poke:0,blows:0,blind:0,suckCd:4,hideCd:3,al:1,sq:1,fr:'idle',lit:0,combo:0,lan:null,eyes:.5,
   lamps:[A.x0+130,A.x0+570,A.x1-130].map(x=>({x,y:A.y,on:true,t:9,g:1}))};bossAmb(3)}
 const litN=()=>boss.lamps.filter(l=>l.on).length;
-function bossBox(){const b=boss;return R(b.x-30,b.y-162,60,162)}
+function bossBox(){const b=boss;if(b.kind)return kBox();return R(b.x-30,b.y-162,60,162)}
 function lampBox(l){return R(l.x-10,l.y-126,58,122)}
 function bossTargets(){const b=boss;if(b.st==='sleep'||b.st==='dead')return[];const l=[];if(b.al>.4)l.push({...bossBox(),o:b,hit:(d,fx,how)=>hitBoss(d,fx,how)});
  for(const q of b.lamps)if(!q.on&&q.t>.5)l.push({...lampBox(q),o:q,hit(){relight(q);return'soft'}});return l}
 function relight(q){const b=boss;q.on=true;q.t=0;bossAmb(litN());dust(q.x+30,q.y-96,26,'#ffc25a',190,.8,-60);snd(260,620,.4,'sine',.09);snd(520,1040,.5,'sine',.06,.1);hitStop(.06);addTrauma(.2);buzz(14);
  if(b.st!=='dead'&&b.blind<=0&&Math.abs(b.x-q.x)<430&&!['blind','suckR'].includes(b.st)){b.al=1;b.lan=null;b.f=q.x>b.x?1:-1;b.blind=9;bossAct('blind',1.9);groan(150,.7,.14)}}
 const OPEN=['rest','blind','suckR','caught'];
-function hitBoss(d,fx,how){const b=boss,open=OPEN.includes(b.st);if(open)d=d>1?3:2;else if(how==='side'||how==='slam')d=1;if(!open)b.poke++;b.hp-=d;b.flash=.1;b.shake=.14;hitStop(d>1?.07:.045);addTrauma(d>1?.3:.16);buzz(d>1?16:9);cutSound(d>1);const x=b.x+(fx<b.x?-14:14),y=how==='up'?b.y-60:lim(P.y+14,b.y-130,b.y-20);
+function hitBoss(d,fx,how){if(boss.kind)return kHit(d,fx,how);const b=boss,open=OPEN.includes(b.st);if(open)d=d>1?3:2;else if(how==='side'||how==='slam')d=1;if(!open)b.poke++;b.hp-=d;b.flash=.1;b.shake=.14;hitStop(d>1?.07:.045);addTrauma(d>1?.3:.16);buzz(d>1?16:9);cutSound(d>1);const x=b.x+(fx<b.x?-14:14),y=how==='up'?b.y-60:lim(P.y+14,b.y-130,b.y-20);
  cuts.push({x,y,a:how==='up'?-1.4:how==='side'?(P.combo===2?-.45:.5):1.5,l:.14,m:.14,b:d>1});for(let i=0;i<9;i++)parts.push({x,y,vx:(Math.random()-.5)*300,vy:-60-Math.random()*190,l:.6,m:.6,c:i%3?'#5a4a34':'#dfe8dc',s:2+Math.random()*3,g:560});
  if(b.hp<=0&&b.st!=='dead'){b.st='dead';b.t=0;b.n=0;b.al=1;b.lan=null;waves=[];if(ROOM==='level'){SAVE.boss=true;saveNow()}addTrauma(.8);hitStop(.18);buzz(60);groan(110,1.8,.12);musicMode('calm')}return'boss'}
 function bossAct(st,t){const b=boss;b.st=st;b.t=b.tm=t;b.hitDone=false;b.n=0}
@@ -27,7 +27,7 @@ function bossAct(st,t){const b=boss;b.st=st;b.t=b.tm=t;b.hitDone=false;b.n=0}
 const bhit=(r0,r1,y0,y1)=>{const b=boss;if(b.hitDone)return;const x0=b.x+b.f*r0,x1=b.x+b.f*r1;if(over({x:P.x+3,y:P.y+3,w:P.w-6,h:P.h-4},R(Math.min(x0,x1),b.y-y0,Math.abs(x1-x0),y0-y1)))b.hitDone=hurt(1,b.x)};
 function attack(c,q=1){const b=boss,k=(b.ph===3?.86:b.ph===2?.93:1)*q;b.last=c;if(c==='sweep'){bossAct('sweepW',.74*k);noise(.3,500,.07)}else if(c==='smash'){bossAct('smashW',.86*k);groan(96,.6,.09)}else if(c==='thrust'){bossAct('thrustW',.64*k);snd(180,320,.4,'triangle',.05)}
  else if(c==='throw'){bossAct('throwW',.72*k);for(let i=0;i<5;i++)noise(.03,2600,.06,'bandpass',i*.12)}else if(c==='suck'){b.suckCd=13;bossAct('suckW',.8);groan(70,1.4,.13)}else if(c==='hide'){b.hideCd=9;bossAct('hideO',.42);noise(.6,300,.12)}else if(c==='blow'){bossAct('blowW',.95);noise(.9,900,.05,'bandpass')}}
-function bossStep(dt){const b=boss,A=b.A,px=P.x+11,dx=px-b.x,ad=Math.abs(dx),dir=dx>=0?1:-1,y=b.y;b.t-=dt;b.cd-=dt;b.flash-=dt;b.shake-=dt;b.blind-=dt;b.suckCd-=dt;b.hideCd-=dt;b.age+=dt;b.sq+=(1-b.sq)*Math.min(1,dt*13);const k=b.tm?1-Math.max(0,b.t)/b.tm:1,fr=n=>{if(b.fr!==n){b.fr=n;b.sq=.93}};
+function bossStep(dt){if(boss.kind)return kStep(dt);const b=boss,A=b.A,px=P.x+11,dx=px-b.x,ad=Math.abs(dx),dir=dx>=0?1:-1,y=b.y;b.t-=dt;b.cd-=dt;b.flash-=dt;b.shake-=dt;b.blind-=dt;b.suckCd-=dt;b.hideCd-=dt;b.age+=dt;b.sq+=(1-b.sq)*Math.min(1,dt*13);const k=b.tm?1-Math.max(0,b.t)/b.tm:1,fr=n=>{if(b.fr!==n){b.fr=n;b.sq=.93}};
  for(const l of b.lamps){l.t+=dt;l.g+=((l.on?1:0)-l.g)*Math.min(1,dt*7)}
  const mv=v=>{const o=b.x;b.x=lim(b.x+v*dt,A.x0+56,A.x1-56);return Math.abs(b.x-o)};
  if(b.st==='sleep'){fr('idle');b.eyes=.35;if(P.x>A.trig&&!P.dead&&P.ground){for(const h of A.h)h.off=false;nearT=0;bossAct('wake',2.2);nameT=3.4;musicMode('boss');groan(84,1.6,.1);buzz(30)}return}
@@ -79,22 +79,22 @@ function bossStep(dt){const b=boss,A=b.A,px=P.x+11,dx=px-b.x,ad=Math.abs(dx),dir
 /* ---------- Grosse Flammen ----------
  Jeder grosse Gegner huetet eine Flamme der Sonne. Wer sie nimmt, wird staerker. */
 let bflame=null,nameT=0,rage=0,gloom=0,fires=[];
-const FLAMES=()=>+!!SAVE.heart+ +!!SAVE.skill+ +!!SAVE.lflame;
+const FLAMES=()=>+!!SAVE.heart+ +!!SAVE.skill+ +!!SAVE.lflame+ +!!SAVE.heart2+ +!!SAVE.flame2;
 function flameAt(x,y,y1){bflame={x,y,y0:y,y1:y1??y,st:'wait',t:0,a:0,k:1}}
 function flameStep(dt){nameT-=dt;rage-=dt;const f=bflame;if(!f)return;f.t+=dt;const px=P.x+11,py=P.y+14;
  if(f.st==='rise'){const k=ease(f.t/1.7);f.y=f.y0+(f.y1-f.y0)*k;f.k=.35+.65*k;if(f.t>1.7){f.st='wait';f.t=0;if(f.pro)frozen=false}else if(f.pro)frozen=true}
- else if(f.st==='wait'){f.k=1;if(!P.dead&&!P.gone&&!talk.on&&P.ground&&(f.pro||Math.abs(px-f.x)<40&&Math.abs(py-f.y)<110)){f.st='in';f.t=0;f.a=Math.atan2(f.y-py,f.x-px);f.d=Math.hypot(f.x-px,f.y-py);frozen=true;letGo();P.vx=0;P.atk=0;P.q='';P.slam=false;P.dash=0;P.inv=3;snd(130,520,1.5,'sine',.1);snd(196,784,1.6,'sine',.06,.1);noise(1.4,700,.08,'bandpass',0,1500)}}
+ else if(f.st==='wait'){f.k=1;if(!P.dead&&!P.gone&&!talk.on&&P.ground&&(f.pro||Math.abs(px-f.x)<40&&Math.abs(py-f.y)<135)){f.st='in';f.t=0;f.a=Math.atan2(f.y-py,f.x-px);f.d=Math.hypot(f.x-px,f.y-py);frozen=true;letGo();P.vx=0;P.atk=0;P.q='';P.slam=false;P.dash=0;P.inv=3;snd(130,520,1.5,'sine',.1);snd(196,784,1.6,'sine',.06,.1);noise(1.4,700,.08,'bandpass',0,1500)}}
  else if(f.st==='in'){frozen=true;P.inv=Math.max(P.inv,.6);const k=Math.min(1,f.t/1.45),d=f.d*(1-ease(k))+4,a=f.a+k*k*11;f.x=px+Math.cos(a)*d*1.1;f.y=py-8*(1-k)+Math.sin(a)*d*.7;f.k=1-.62*ease(k);
   for(let i=0;i<2;i++){const u=Math.random()*6.28,r_=70+Math.random()*60;parts.push({x:px+Math.cos(u)*r_,y:py+Math.sin(u)*r_*.8,vx:-Math.cos(u)*r_*2.1,vy:-Math.sin(u)*r_*1.7,l:.45,m:.45,c:Math.random()<.5?'#ffb347':'#ffe2a0',s:3,g:0})}
   if(f.t>=1.45){f.st='burst';f.t=0;hitStop(.14);addTrauma(.75);buzz(60);thud(1);snd(262,1046,1.4,'sine',.1);snd(392,1568,1.6,'sine',.07,.08);for(let i=0;i<54;i++){const u=i/54*6.28,v=170+Math.random()*260;parts.push({x:px,y:py,vx:Math.cos(u)*v,vy:Math.sin(u)*v*.8,l:1,m:1,c:['#ffe2a0','#ffb347','#ff6a1a'][i%3],s:3+Math.random()*3,g:-20})}
-   P.max=P.max||5;P.hp=P.max;P.charge=1;P.hasDash=true;rage=7;groan(52,2.6,.13);if(f.pro)gotScarf();else if(ROOM==='level'){SAVE.lflame=true;saveNow()}}}
+   P.max=P.max||5;P.hp=P.max;P.charge=1;P.hasDash=true;rage=7;groan(52,2.6,.13);if(f.pro)gotScarf();else if(ROOM==='level'){SAVE.lflame=true;saveNow()}else if(ROOM==='wald'){SAVE.flame2=true;saveNow()}}}
  else if(f.st==='burst'){frozen=true;if(f.t>1.5){bflame=null;frozen=false;if(f.pro)return;const end=()=>{if(boss){boss.done=true;boss.fin=.6;for(const h of boss.A.h)h.off=true;nearT=0}};
-  if(ROOM==='level')say('Die Flamme',['Ja. Genau so.','Schlag zu. Und hör nicht auf.'],end);else end()}}}
+  if(ROOM==='level')wahl(1,()=>say('Die Flamme',['Ja. Genau so.'],end));else if(ROOM==='wald')wahl(2,()=>say('Die Flamme',['Jetzt ist ihnen warm.','Weiter. Es gibt noch mehr.'],end));else end()}}}
 /* Flammenhieb: der dritte Schlag einer Kombo fliegt weiter */
 function flameHit(){fires.push({x:P.x+11+P.face*34,y:P.y+14,d:P.face,l:.4,h:new Set()});snd(320,140,.22,'sawtooth',.05);noise(.2,1100,.1,'bandpass',0,400)}
-function firesStep(dt){for(const q of fires){q.l-=dt;q.x+=q.d*620*dt;if(near.some(s=>!s.off&&!s.door&&q.x>s.x&&q.x<s.x+s.w&&q.y>s.y&&q.y<s.y+s.h)){q.l=0;dust(q.x,q.y,8,'#ffb347',120,.4);continue}
+function firesStep(dt){for(const q of fires){q.l-=dt;q.x+=q.d*(q.boden?430:620)*dt;if(near.some(s=>!s.off&&!s.door&&q.x>s.x&&q.x<s.x+s.w&&q.y>s.y&&q.y<s.y+s.h)){q.l=0;dust(q.x,q.y,8,'#ffb347',120,.4);continue}
   if(Math.random()<.7)parts.push({x:q.x-q.d*14,y:q.y+(Math.random()-.5)*34,vx:-q.d*40,vy:-20-Math.random()*40,l:.4,m:.4,c:Math.random()<.5?'#ffb347':'#ff6a1a',s:3,g:-40});
-  for(const t of targets())if(!q.h.has(t.o)&&!hitSet.has(t.o)&&over(R(q.x-20,q.y-26,40,52),t)){q.h.add(t.o);t.hit(1,q.x-q.d*30,'side')}}
+  for(const t of targets())if(!q.h.has(t.o)&&!hitSet.has(t.o)&&over(R(q.x-20,q.y-26,40,52),t)){q.h.add(t.o);t.hit(q.boden?2:1,q.x-q.d*30,q.boden?'slam':'side')}}
  fires=fires.filter(q=>q.l>0)}
 /* ---------- Der Laternenmann unterwegs ----------
  Man sieht ihn schon vorher: er steht an einer Laterne, pustet sie aus und verschwindet im Dunkeln */
