@@ -72,6 +72,13 @@ function findTarget(){let best=null,bd=1e9;const cx=P.x+11,cy=P.y+20;for(const d
  Weite Schlaege, zieht leichte Gegner heran und dich an Haken durch die Luft */
 const kette=()=>SAVE.kette&&SAVE.cur==='kette'&&!BARE;
 let wpnT=0;function swapWpn(){if(!SAVE.kette||BARE||P.dead||frozen||P.atk>.05)return;SAVE.cur=kette()?'sichel':'kette';wpnT=.35;P.atkCd=Math.max(P.atkCd,.12);P.combo=0;for(let i=0;i<4;i++)noise(.03,2300+i*300,.07,'bandpass',i*.05);snd(kette()?240:420,kette()?420:240,.1,'triangle',.05);buzz(8)}
+/* Haken oder Schlag? Wer kaempft, schlaegt. Nach oben gewischt oder ohne Boden unter den Fuessen geht es zum Haken. */
+function hakenFrei(dir){const cx=P.x+11,cy=P.y+20,B=hurtBoxes();
+ if(dir==='up')return!B.some(b=>Math.abs(b.x+b.w/2-cx)<b.w/2+34&&b.y+b.h/2<cy-20&&b.y+b.h>cy-120);
+ const f=I.x?Math.sign(I.x):P.face;if(B.some(b=>{const d=(b.x+b.w/2-cx)*f;return d>-20&&d<b.w/2+128&&b.y<cy+34&&b.y+b.h>cy-40}))return false;
+ if(P.ground)return!B.some(b=>Math.abs(b.x+b.w/2-cx)<330&&Math.abs(b.y+b.h/2-cy)<200);
+ const boden=[...solids,...ows].some(s=>!s.off&&cx>s.x&&cx<s.x+s.w&&s.y>=P.y+P.h-6&&s.y<P.y+P.h+170);
+ return!(boden&&B.some(b=>Math.abs(b.x+b.w/2-cx)<300&&Math.abs(b.y+b.h/2-cy)<200))}
 function findHook(up){if(!kette())return null;let b=null,bd=1e9;const cx=P.x+11,cy=P.y+16;for(const d of dummies){if(!d.hook||d.dead>0)continue;const dx=d.x-cx,dy=d.y-cy,l=Math.hypot(dx,dy);if(l>285||l<44||dy>120||!up&&dx*P.face<-60)continue;if(near.some(s=>!s.off&&[.25,.5,.75,.92].some(k=>{const x=cx+dx*k,y=cy+dy*k;return x>s.x&&x<s.x+s.w&&y>s.y&&y<s.y+s.h})))continue;const q=l+(dx*P.face<0?130:0);if(q<bd){bd=q;b=d}}return b}
 /* ---------- Schlag ---------- */
 let atkId=0,hitSet=new Set();
@@ -80,20 +87,20 @@ function startAttack(dir,cancel){
  if(P.slam||P.dead||P.gone)return;
  const fall=dir==='down'&&!P.ground,soft=!fall&&cancel&&P.atkCd>.1&&P.atkAge<.2;
  if(P.atkCd>0&&!soft&&!(fall&&P.adir!=='slam')){if(dir||P.atkCd<.2)P.q=dir||'auto';return}
- {const h=!P.slam&&(dir===''||dir==='up'||dir==='side')&&(!P.ground||dir==='up'||!hurtBoxes().some(b=>Math.abs(b.x+b.w/2-P.x-11)<190&&Math.abs(b.y+b.h/2-P.y-20)<80))?findHook(dir==='up'):null;if(h){P.q='';P.atkCd=.25;P.homing=h;P.hk0={x:P.x+11,y:P.y+16};P.face=h.x>P.x+11?1:-1;P.jumping=false;P.combo=0;P.atk=0;for(let i=0;i<6;i++)noise(.025,2500,.07,'bandpass',i*.035);snd(900,300,.12,'square',.03);return}}
+ {const h=!P.slam&&(dir===''||dir==='up'||dir==='side')&&hakenFrei(dir)?findHook(dir==='up'):null;if(h){P.q='';P.atkCd=.25;P.homing=h;P.hk0={x:P.x+11,y:P.y+16};P.face=h.x>P.x+11?1:-1;P.jumping=false;P.combo=0;P.atk=0;for(let i=0;i<6;i++)noise(.025,2500,.07,'bandpass',i*.035);snd(900,300,.12,'square',.03);return}}
  P.q='';atkId++;if(!soft)hitSet=new Set();P.atkAge=0;P.warm=.05;
  if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=880;P.vx=0;P.dash=0;P.jumping=false;P.combo=0;snd(420,90,.22,'sawtooth',.05);return}
  if(!dir||dir==='down')dir=autoDir();P.adir=dir;
  if(dir==='side'){P.combo=P.comboT>0&&!soft?P.combo%3+1:1;if(I.x)P.face=P.wall?-P.wall:Math.sign(I.x)}else P.combo=0;
- const big=P.combo===3;if(big&&SAVE.lflame&&SAVE.up1!=='herz'&&!BARE)flameHit();const kt=kette();P.atk=kt?(big?.34:.25):big?.24:.19;P.atkCd=kt?(big?.58:.37):big?.5:.3;if(kt)for(let i=0;i<4;i++)noise(.025,2100+i*260,.05,'bandpass',i*.04);P.comboT=P.atkCd+.28;
+ const big=P.combo===3;if(big&&SAVE.lflame&&SAVE.up1!=='herz'&&!BARE)flameHit();const kt=kette();P.atk=kt?(big?.34:.25):big?.24:.19;P.atkCd=kt?(big?.86:.5):big?.5:.3;if(kt)for(let i=0;i<4;i++)noise(.025,2100+i*260,.05,'bandpass',i*.04);P.comboT=P.atkCd+.28;
  swish(big?.8:1.1+P.combo*.08)}
-function atkRect(){if(kette()&&!P.slam){const a=P.atkAge||0,k=lim((a-.04)/.12,.15,1);if(P.adir==='spin')return R(P.x-104,P.y-46,230,122);if(P.adir==='up')return R(P.x-24,P.y+4-126*k,70,126*k);if(P.adir==='side'){const L=(P.combo===3?178:P.combo===2?146:172)*k,[t,h]=P.combo===3?[-50,96]:P.combo===2?[-26,70]:[-4,36];return R(P.face>0?P.x+4:P.x+18-L,P.y+t,L,h)}}
+function atkRect(){if(kette()&&!P.slam){const a=P.atkAge||0,k=lim((a-.04)/.12,.15,1);if(P.adir==='spin')return R(P.x-84,P.y-40,190,112);if(P.adir==='up')return R(P.x-24,P.y+4-104*k,66,104*k);if(P.adir==='side'){const L=(P.combo===3?136:P.combo===2?106:122)*k,[t,h]=P.combo===3?[-42,88]:P.combo===2?[-22,64]:[-4,36];return R(P.face>0?P.x+4:P.x+18-L,P.y+t,L,h)}}
  if(P.adir==='spin')return R(P.x-62,P.y-34,146,92);if(P.adir==='up')return R(P.x-20,P.y-58,62,62);if(P.adir==='down')return R(P.x-20,P.y+P.h-14,62,56);if(P.slam)return R(P.x-14,P.y+8,50,52);
  const L=P.combo===3?74:62;return R(P.face>0?P.x+4:P.x+P.w-4-L,P.y-16,L,54)}
 /* Treffer auf irgendetwas: Gegner, Boss, Bretter */
 function attackStep(dt){P.atkAge=(P.atkAge||0)+dt;
  if(!(P.atk>0)||P.warm>0)return;const b=atkRect(),dmg=P.adir==='spin'?3:P.slam?2:P.combo===3?2:1;
- let any=false;for(const t of targets())if(!hitSet.has(t.o)&&over(b,t)){hitSet.add(t.o);const r=t.hit(dmg,P.x+11,P.slam?'slam':P.adir);if(r)any=r;if(r&&kette()&&P.adir==='side'&&P.combo<3&&t.o.K&&PULL[t.o.k]&&t.o.st!=='die'){const d=P.x+11-t.o.x;if(Math.abs(d)>62){t.o.push=(d-Math.sign(d)*48)*5.9;t.o.st='flinch';t.o.t=.3;t.o.stg=1;for(let i=0;i<4;i++)noise(.03,1900,.06,'bandpass',i*.05)}}}
+ let any=false;for(const t of targets())if(!hitSet.has(t.o)&&over(b,t)){hitSet.add(t.o);const r=t.hit(dmg,P.x+11,P.slam?'slam':P.adir);if(r)any=r;if(r&&kette()&&P.adir==='side'&&P.combo<3&&t.o.K&&PULL[t.o.k]&&t.o.st!=='die'&&!(time<(t.o.zug||0))){const d=P.x+11-t.o.x;if(Math.abs(d)>62){t.o.push=(d-Math.sign(d)*48)*5.9;t.o.zug=time+2.4;t.o.st='flinch';t.o.t=.3;t.o.stg=1;for(let i=0;i<4;i++)noise(.03,1900,.06,'bandpass',i*.05)}}}
  if(any){charge(P.slam?.1:.16);if(P.adir==='down'){P.vy=-500;P.jumping=false;P.hasDbl=true}else if(P.slam){P.slam=false;P.atk=0;P.vy=-430;P.hasDbl=true;P.atkCd=.6;P.q='';P.jumping=false}
   else if(P.adir==='side'&&P.ground&&any!=='soft'){P.vx=-P.face*(kette()?60:150);P.lock=Math.max(P.lock,.07)}else if(P.adir==='side'&&any==='boss'&&!kette()){P.vx=-P.face*300;P.lock=.2}}}
 function charge(v){if(SAVE.up1==='herz')v*=2;if(!P.hasDash&&P.dash<=0){P.charge=Math.min(1,P.charge+v);P.hasDash=P.charge>=1}}

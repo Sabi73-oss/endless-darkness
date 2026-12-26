@@ -34,10 +34,11 @@ function hitFoe(e,d,fx,how){if(schild(e,fx,how))return'schild';const dir=e.x>=fx
  else if(e.k==='kraehe'){e.st='flinch';e.t=.28}else if(e.st==='walk'||e.st==='alert'||e.st==='turn'){if(e.stg<=0&&e.k!=='guard'){e.st='flinch';e.t=.15;e.stg=1.6}e.cd=0;tokenT=Math.min(tokenT,.05)}
  return'hard'}
 const VOICE={drowned:()=>groan(92,.55,.075),guard:()=>{groan(58,.8,.08);for(let i=0;i<3;i++)noise(.04,1700,.05,'bandpass',i*.16)},witch:()=>{for(let i=0;i<4;i++)snd(520+i*60,680+i*70,.1,'triangle',.028,i*.12);groan(210,.7,.035)}};
-function foesStep(dt){tokenT-=dt;wavesStep(dt);const px=P.x+11,py=P.y+20;
+let schonT=0;/* kurze Ruhe nach dem Aufwachen an der Feuerschale */
+function foesStep(dt){if(schonT>0){if(!(P.sit>0))schonT-=dt;if(P.atk>0)schonT=0}tokenT-=dt;wavesStep(dt);const px=P.x+11,py=P.y+20;
  for(const e of foes){if(Math.abs(e.x-px)>1000||Math.abs(e.y-py)>800)continue;const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?1:-1,level=py>e.y-150&&py<e.y+34;e.age+=dt;e.t-=dt;e.cd-=dt;e.flash-=dt;e.stg-=dt;let mv=0;
   e.push*=Math.pow(.003,dt);
-  const see=!P.dead&&!P.gone&&level&&ad<K.see&&px>e.z0-170&&px<e.z1+170;
+  const see=!P.dead&&!P.gone&&!(schonT>0)&&level&&ad<K.see&&px>e.z0-170&&px<e.z1+170;
   if(e.st==='die'){if(e.t<=.45&&!e.puff){e.puff=1;dust(e.x,e.y-22,26,'#8d8296',130,.9,-60);dust(e.x,e.y-26,10,'#ffb46a',90,.8,-90)}e.x=lim(e.x+e.push*dt,e.z0,e.z1);continue}
   if(e.st==='rise'){if(Math.random()<.3)dust(e.x+(Math.random()-.5)*30,e.y,1,'#5b4a3e',90,.5);if(e.t<=0){e.st='idle';e.t=.1;e.awake=true}continue}
   if(e.schildT>0)e.schildT-=dt;if(e.k==='kroete'||e.k==='kraehe')mv=waldFoe(e,dt,px,py);
@@ -56,14 +57,14 @@ function foesStep(dt){tokenT-=dt;wavesStep(dt);const px=P.x+11,py=P.y+20;
    if(!see&&ad>K.see*1.35||P.dead){e.st='idle';e.t=.6;e.dirw=0;e.awake=false;continue}
    if(dir!==e.face&&ad>14){if(e.k==='witch')e.face=dir;else{e.st='turn';e.t=e.k==='guard'?.42:.24}}
    if(e.k==='witch'){mv=ad<190?-dir*K.speed*1.15:ad>300?dir*K.speed:0;if(e.cd<=0&&tokenT<=0&&ad<K.range&&Math.abs(dx)>50&&Math.abs(e.x-cam.x)<VW/2-10)wind(e,dir)}
-   else{const edge=e.x<=e.z0+1&&dir<0||e.x>=e.z1-1&&dir>0;if(ad>K.range-12+(edge?26:0))mv=dir*K.speed;else if(e.cd<=0&&tokenT<=0&&dir===e.face)wind(e,dir);
+   else{const edge=e.x<=e.z0+1&&dir<0||e.x>=e.z1-1&&dir>0;if(e.k==='knecht'&&!e.ohne&&e.cd<=0&&tokenT<=0&&dir===e.face&&ad>118&&ad<270&&Math.abs(py+20-e.y)<60&&!(e.ramT>e.age)){e.ram=1;e.ramT=e.age+3.4;wind(e,dir);e.t=.62;noise(.3,500,.08)}else if(ad>K.range-12+(edge?26:0))mv=dir*K.speed;else if(e.cd<=0&&tokenT<=0&&dir===e.face)wind(e,dir);
     for(const o of foes)if(o!==e&&o.k!=='crawler'&&o.k!=='witch'&&o.st!=='die'&&Math.abs(o.x-e.x)<54&&Math.abs(o.y-e.y)<10&&(o.x-e.x)*dir>0)mv=0}}
-  else if(e.st==='wind'){if(e.k==='witch')e.face=dir;if(e.t<=0){e.st='hit';e.t=K.hit;e.hitDone=false;
+  else if(e.st==='wind'){if(e.k==='witch')e.face=dir;if(e.t<=0){e.st='hit';e.t=e.ram?.5:K.hit;e.hitDone=false;
     if(e.k==='witch'){const sx=e.x+e.face*36,sy=e.y-e.hy-52,l=Math.hypot(px-sx,py-sy)||1;shots.push({x:sx,y:sy,vx:(px-sx)/l*215,vy:(py-sy)/l*215,l:3.6,e});snd(520,220,.25,'sine',.07)}
     else{noise(.12,e.k==='guard'?900:1600,.12,'bandpass');}}}
-  else if(e.st==='hit'){if(e.k!=='witch'){const L=e.k==='guard'?108:e.k==='knecht'?92:70;if(e.k==='drowned'||e.k==='knecht')mv=e.face*(e.k==='knecht'?190:300);
+  else if(e.st==='hit'){if(e.k!=='witch'){const L=e.k==='guard'?108:e.ram?44:e.k==='knecht'?92:70;if(e.k==='drowned'||e.k==='knecht')mv=e.face*(e.ram?430*Math.min(1,.4+e.t*2):e.k==='knecht'?190:300);if(e.ram&&Math.random()<.6)dust(e.x-e.face*14,e.y-3,1,'#b8b0a8',90,.45);
      if(!e.hitDone&&(e.k!=='guard'||e.t<K.hit*.6)){const b=R(e.face>0?e.x-6:e.x+6-L,e.y-(e.k==='guard'?96:64),L,(e.k==='guard'?96:60));if(over(P,b)&&hurt(K.dmg,e.x))e.hitDone=true}}
-    if(e.t<=0){e.st='rest';e.t=K.rest;if(e.k==='guard'){thud(1);addTrauma(.42);buzz(18);dust(e.x+e.face*78,e.y,20,'#8d8178',190,.6);wave(e.x+e.face*84,e.y,e.face,265,.95);noise(.5,300,.12)}else if(e.k==='drowned'||e.k==='knecht'){thud(.35);dust(e.x+e.face*46,e.y,7,'#7a8a80',120,.4)}}}
+    if(e.t<=0){e.st='rest';e.t=K.rest;e.ram=0;if(e.k==='guard'){thud(1);addTrauma(.42);buzz(18);dust(e.x+e.face*78,e.y,20,'#8d8178',190,.6);wave(e.x+e.face*84,e.y,e.face,265,.95);noise(.5,300,.12)}else if(e.k==='drowned'||e.k==='knecht'){thud(.35);dust(e.x+e.face*46,e.y,7,'#7a8a80',120,.4)}}}
   else if(e.st==='rest'){if(e.t<=0){e.st='walk';e.cd=e.k==='witch'?1:.35}}
   if(K.hover!==undefined){const ty=K.hover+Math.sin(e.age*1.9)*7;e.hy+=(ty-e.hy)*Math.min(1,dt*4)}
   const ox=e.x;e.x=lim(e.x+(mv+e.push)*dt,e.z0,e.z1);if(mv){e.walk+=Math.abs(e.x-ox);e.still=0}else e.still+=dt;
