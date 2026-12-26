@@ -92,7 +92,7 @@ function flameStep(dt){nameT-=dt;rage-=dt;const f=bflame;if(!f)return;f.t+=dt;co
  else if(f.st==='burst'){frozen=true;if(f.t>1.5){bflame=null;frozen=false;if(f.pro)return;const end=()=>{if(boss){boss.done=true;boss.fin=.6;for(const h of boss.A.h)h.off=true;nearT=0}};
   if(ROOM==='level')wahl(1,()=>say('Die Flamme',['Ja. Genau so.'],end));else if(ROOM==='wald')wahl(2,()=>say('Die Flamme',['Jetzt ist ihnen warm.','Weiter. Es gibt noch mehr.'],end));else end()}}}
 /* Flammenhieb: der dritte Schlag einer Kombo fliegt weiter */
-function flameHit(){fires.push({x:P.x+11+P.face*34,y:P.y+14,d:P.face,l:.4,h:new Set()});snd(320,140,.22,'sawtooth',.05);noise(.2,1100,.1,'bandpass',0,400)}
+function flameHit(){fires.push({x:P.x+11+P.face*34,y:P.y+14,d:P.face,l:.4,h:new Set()});ton('feuer',.42)}
 function firesStep(dt){for(const q of fires){q.l-=dt;q.x+=q.d*(q.boden?430:620)*dt;if(near.some(s=>!s.off&&!s.door&&q.x>s.x&&q.x<s.x+s.w&&q.y>s.y&&q.y<s.y+s.h)){q.l=0;dust(q.x,q.y,8,'#ffb347',120,.4);continue}
   if(Math.random()<.7)parts.push({x:q.x-q.d*14,y:q.y+(Math.random()-.5)*34,vx:-q.d*40,vy:-20-Math.random()*40,l:.4,m:.4,c:Math.random()<.5?'#ffb347':'#ff6a1a',s:3,g:-40});
   for(const t of targets())if(!q.h.has(t.o)&&!hitSet.has(t.o)&&over(R(q.x-20,q.y-26,40,52),t)){q.h.add(t.o);t.hit(q.boden?2:1,q.x-q.d*30,q.boden?'slam':'side')}}

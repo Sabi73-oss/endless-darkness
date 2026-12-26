@@ -146,7 +146,7 @@ const secrets=()=>+SAVE.heart+ +SAVE.skill+ +SAVE.rune;
 function targets(){const l=foeTargets();if(LV.lifts)l.push(...waldTargets());if(LV.spuk)l.push(...spukTargets());if(boss)l.push(...bossTargets());for(const e of LV.ents)if(e.t==='boards'&&!e.gone)l.push({x:e.x-6,y:e.y,w:e.w+12,h:e.h,o:e,hit(){smash(e);return'soft'}});
  for(const q of shots)if(!q.back)l.push({x:q.x-13,y:q.y-13,w:26,h:26,o:q,hit(){q.back=true;q.l=3;if(q.coal&&boss){const a=boss.x-q.x,b=boss.y-boss.hip-(boss.kind?110:90)-q.y,l=Math.hypot(a,b)||1;q.g=0;q.vx=a/l*520;q.vy=b/l*520}else{q.vx=-q.vx*2;q.vy=-q.vy*2}snd(700,1500,.14,'triangle',.08);hitStop(.05);addTrauma(.15);dust(q.x,q.y,12,'#e3c2ff',200,.4);return'soft'}});return l}
 const hurtBoxes=()=>targets().filter(t=>!['boards','ranke','baum','meiler'].includes(t.o.t));
-const smash=e=>{if(e.gone)return;thud(.6);noise(.16,1200,.16);addTrauma(.25);e.gone=1;e.s.off=true;nearT=0;for(const k of[.25,.5,.8])dust(e.x+12,e.y+e.h*k,11,'#8a6a4a',240,.8);hitStop(.06);if(ROOM==='level'){SAVE.broken.push(e.id);saveNow()}};
+const smash=e=>{if(e.gone)return;thud(.6);noise(.16,1200,.16);addTrauma(.25);e.gone=1;e.s.off=true;nearT=0;zonenNeu();for(const k of[.25,.5,.8])dust(e.x+12,e.y+e.h*k,11,'#8a6a4a',240,.8);hitStop(.06);if(ROOM==='level'){SAVE.broken.push(e.id);saveNow()}};
 /* Boot: wartet am Steg, rudert hinueber, wartet, kommt zurueck. Jeder Ruderschlag schiebt */
 const BOOTT=6.2,BOOTW=1.5;
 function bootU(tm){const z=2*(BOOTT+BOOTW),q=((tm%z)+z)%z,h=q<z/2?0:1,u=lim((q-h*z/2-BOOTW)/BOOTT,0,1),s=u*u*u*(u*(u*6-15)+10),st=u>0&&u<1?1:0;return{x:h?1-s:s,d:h?-1:1,st,u,v:st?30*u*u*(1-u)*(1-u)/1.875:0}}
@@ -171,7 +171,7 @@ function worldStep(dt){
    if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Herzkohle',['Sie schlägt noch.'])}else{SAVE.skill=true;P.charge=1;say('Glutwirbel',['Halt ihn fest. Dann lass los.'])}saveNow()}
   if(e.t==='lever'&&!e.on&&d<50&&dy<60&&(P.atk>0||d<20)){e.on=1;SAVE.gate=true;saveNow();thud(.7);addTrauma(.3);snd(90,60,.8,'sawtooth',.05);for(const q of LV.ents)if(q.t==='gate'){q.open=.01}}
   if(e.t==='boards'&&!e.gone&&P.y+P.h>e.y&&P.y<e.y+e.h&&!P.dead){const q=P.x+22<=e.x+2?1:P.x>=e.x+e.w-2?-1:0;if(q&&(q>0?e.x-P.x-22:P.x-e.x-e.w)<5){if(P.dash>0&&P.face===q)smash(e);else if(I.x===q&&!(e.sh>0)){e.sh=.22;e.k_=(e.k_||0)+1;if(e.k_%3===1){noise(.08,700,.09);snd(120,90,.1,'sawtooth',.015)}dust(e.x+12-q*14,P.y+8+Math.random()*20,3,'#8a6a4a',60,.5)}}}
-  if(e.t==='gate'&&e.open&&!e.gone){e.open+=dt*.9;if(e.open>=1){e.gone=1;e.s.off=true;nearT=0}}}
+  if(e.t==='gate'&&e.open&&!e.gone){e.open+=dt*.9;if(e.open>=1){e.gone=1;e.s.off=true;nearT=0;zonenNeu()}}}
  for(const f of floaters){f.t+=dt;const dx=P.x+11-f.x,dy=P.y+18-f.y,d=Math.hypot(dx,dy)||1,v=f.t<.35?0:Math.min(620,260+f.t*420);f.vx*=.95;f.vy*=.95;f.x+=(f.vx+dx/d*v)*dt;f.y+=(f.vy+dy/d*v)*dt;if(f.t>.35&&d<16){f.dead=1;embers++;snd(700+embers*90,900+embers*120,.12,'sine',.05);if(embers>=5){embers=0;if(P.hp<P.max){P.hp++;dust(P.x+11,P.y+16,14,'#ffb347',120,.6,-100);snd(400,900,.3,'sine',.07)}}}}
  floaters=floaters.filter(f=>!f.dead&&f.t<8);
 
