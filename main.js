@@ -46,7 +46,7 @@ function ui(t){
  let f=fade;if(P.dead)f=Math.max(f,lim((.5-P.dead)*2.6,0,1));if(P.gone>0)f=Math.max(f,P.moved?lim(P.gone*4,0,1):lim((.55-P.gone)*3.6,0,1));if(ended)f=Math.max(f,ended>90?1:lim((ended-torEnde()+.75)*1.5,0,1));if(f>0){g.fillStyle='rgba(7,14,12,'+f+')';g.fillRect(0,0,W,H)}if(card)cardDraw();
  if(P.dead&&P.dead<1.1){g.globalAlpha=lim((1.1-P.dead)*2,0,1)*lim(P.dead*4,0,1);g.textAlign='center';g.font='400 46px Fell,Georgia,serif';g.fillStyle='#ffb77a';g.fillText('Erloschen',W/2,H*.44);g.globalAlpha=1}}
 /* ---------- Menues ---------- */
-const btn=(p,t,f,main)=>{const b=document.createElement('button');b.textContent=t;if(main)b.className='main';b.onclick=()=>{unlock();snd(420,560,.06,'sine',.04);f()};p.appendChild(b);return b};
+const btn=(p,t,f,main)=>{const b=document.createElement('button');b.textContent=t;if(main)b.className='main';b.onclick=()=>{unlock();ton('klick',.26);f()};p.appendChild(b);return b};
 let playing=false;const open=()=>!$('title').hidden||!$('menu').hidden||!panel.hidden;
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const MENU={"nx": 0.425, "ny": 0.39, "mx": 0.79, "my": 0.26, "ax": 0.565},EYE=[0,[-.395,-.13,.388,-.13,.088,.07],[-.40,-.122,.408,-.122,.075,.026],[-.414,-.118,.40,-.118,.05,.075]];

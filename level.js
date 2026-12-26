@@ -77,7 +77,7 @@ function buildLevel(){LV=blank();X=0;Y=400;sol(-600,-900,600,2400);
  down(70);const hof=X;E(1000,'s');foe('drowned',hof+300,Y);foe('guard',hof+590,Y);foe('drowned',hof+820,Y,{sleep:1,f:-1});dec('fence',hof+170,Y,120);dec('fence',hof+390,Y,120,1);dec('angel',hof+560,Y,185);dec('graves',hof+720,Y,74);dec('lantern',hof+860,Y,118,1);
  plat(X-190,Y-112,110,'ledge');plat(X-330,Y-216,110,'ledge');
  /* Geheimnis 3: Kammer in der Kapellenwand */
- LV.backs.push({x:X+10,y:Y-112,w:250,h:112});sol(X,Y-330,270,220,'s');ent('boards',X,Y-110,{w:24,h:110,id:'b3'});ent('rune',X+150,Y);sol(X+240,Y-110,30,110,'s',{nt:1});sol(X,Y,270,BOT-Y,'s');X+=270;
+ LV.backs.push({x:X+10,y:Y-112,w:250,h:112});sol(X,Y-330,270,220,'s');ent('boards',X,Y-110,{w:24,h:110,id:'b3'});ent('rune',X+150,Y);sol(X+194,Y-110,76,110,'s',{nt:1});sol(X,Y,270,BOT-Y,'s');X+=270;
  E(480,'s');foe('witch',X-330,Y);foe('drowned',X-230,Y);dec('crypt',X-280,Y,185,1);dec('graves',X-80,Y,70);
  {const px=X;thornPit(270,100,'s');sol(px+30,Y-330,210,170,'s');LV.spikes.push(Object.assign(R(px+36,Y-160,198,14),{down:1}))}
  E(260,'s');dec('fence',X-120,Y,115,1);
@@ -122,7 +122,7 @@ function onDeath(){if(STORY()||ROOM==='prolog'&&!PRAC)SAVE.deaths++;const c=shri
 const talk={on:false,l:[],i:0,who:'',t:0,after:null};
 const say=(who,l,after)=>{Object.assign(talk,{on:true,who,l,i:0,t:0,after});frozen=true;letGo();P.vx=0;voxTalk()};
 const voxTalk=()=>{if(talk.who==='Die Flamme')vox(talk.l[talk.i])};
-function talkNext(){if(talk.t<.25)return;if(talk.t*46<talk.l[talk.i].length){talk.t=99;return}talk.i++;talk.t=0;voxStop();if(talk.i<talk.l.length)voxTalk();snd(420,500,.05,'sine',.03);if(talk.i>=talk.l.length){talk.on=false;frozen=false;const a=talk.after;talk.after=null;if(a)a()}}
+function talkNext(){if(talk.t<.25)return;if(talk.t*46<talk.l[talk.i].length){talk.t=99;return}talk.i++;talk.t=0;voxStop();if(talk.i<talk.l.length)voxTalk();ton('blatt',.16);if(talk.i>=talk.l.length){talk.on=false;frozen=false;const a=talk.after;talk.after=null;if(a)a()}}
 const LINES=[[
  ['Ein Lebender. Dich hätte ich fast mitgenommen.','Ich habe ein Boot. Aber das andere Ufer sehe ich nicht mehr.'],
  ['Das Tor ist zu? Dann nimm die Dächer.','Und schau nicht zu lange hinauf. Er schaut zurück.'],
@@ -137,16 +137,16 @@ function nearest(t,d){let b=null;for(const e of LV.ents)if(e.t===t&&!e.gone&&Mat
 let canTalk=null;
 function interact(){if(!canTalk||foes.some(f=>f.st!=='die'&&Math.abs(f.x-P.x)<150&&Math.abs(f.y-P.y)<90))return false;const e=canTalk;P.face=e.x>P.x?1:-1;
  if(e.t==='npc'){const seen=e.said?1:0;e.said=1;e.n_=(e.n_??-1)+1;say('Fährfrau',LINES[e.id][Math.min(e.n_,2)]);return true}
- if(e.t==='rune'){if(!e.read){e.read=1;SAVE[e.id===2?'rune2':'rune']=true;saveNow();snd(300,600,.6,'sine',.06)}say('Runenstein',e.id===2?['Siebzehn Namen. Darunter siebzehn Schals.','Unter dem letzten ist noch Platz.']:['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);return true}
+ if(e.t==='rune'){if(!e.read){e.read=1;SAVE[e.id===2?'rune2':'rune']=true;saveNow();ton('rune',.4)}say('Runenstein',e.id===2?['Siebzehn Namen. Darunter siebzehn Schals.','Unter dem letzten ist noch Platz.']:['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);return true}
  if(e.t==='altar'){takeScarf(e);return true}return false}
-function finish(){if(ended)return;ended=.01;frozen=true;if(ROOM==='level')SAVE.done=true;if(ROOM==='wald')SAVE.done2=true;saveNow();snd(98,147,1.6,'sine',.09);snd(147,196,1.8,'sine',.05,.2)}
+function finish(){if(ended)return;ended=.01;frozen=true;if(ROOM==='level')SAVE.done=true;if(ROOM==='wald')SAVE.done2=true;saveNow();ton('weiter',.42)}
 /* ---------- Gegenstaende und Umgebung ---------- */
 let floaters=[],pick=null;
 const secrets=()=>+SAVE.heart+ +SAVE.skill+ +SAVE.rune;
 function targets(){const l=foeTargets();if(LV.lifts)l.push(...waldTargets());if(LV.spuk)l.push(...spukTargets());if(boss)l.push(...bossTargets());for(const e of LV.ents)if(e.t==='boards'&&!e.gone)l.push({x:e.x-6,y:e.y,w:e.w+12,h:e.h,o:e,hit(){smash(e);return'soft'}});
- for(const q of shots)if(!q.back)l.push({x:q.x-13,y:q.y-13,w:26,h:26,o:q,hit(){q.back=true;q.l=3;if(q.coal&&boss){const a=boss.x-q.x,b=boss.y-boss.hip-(boss.kind?110:90)-q.y,l=Math.hypot(a,b)||1;q.g=0;q.vx=a/l*520;q.vy=b/l*520}else{q.vx=-q.vx*2;q.vy=-q.vy*2}snd(700,1500,.14,'triangle',.08);hitStop(.05);addTrauma(.15);dust(q.x,q.y,12,'#e3c2ff',200,.4);return'soft'}});return l}
+ for(const q of shots)if(!q.back)l.push({x:q.x-13,y:q.y-13,w:26,h:26,o:q,hit(){q.back=true;q.l=3;if(q.coal&&boss){const a=boss.x-q.x,b=boss.y-boss.hip-(boss.kind?110:90)-q.y,l=Math.hypot(a,b)||1;q.g=0;q.vx=a/l*520;q.vy=b/l*520}else{q.vx=-q.vx*2;q.vy=-q.vy*2}ton('abwehr',.4);hitStop(.05);addTrauma(.15);dust(q.x,q.y,12,'#e3c2ff',200,.4);return'soft'}});return l}
 const hurtBoxes=()=>targets().filter(t=>!['boards','ranke','baum','meiler'].includes(t.o.t));
-const smash=e=>{if(e.gone)return;thud(.6);noise(.16,1200,.16);addTrauma(.25);e.gone=1;e.s.off=true;nearT=0;zonenNeu();for(const k of[.25,.5,.8])dust(e.x+12,e.y+e.h*k,11,'#8a6a4a',240,.8);hitStop(.06);if(ROOM==='level'){SAVE.broken.push(e.id);saveNow()}};
+const smash=e=>{if(e.gone)return;ton('holzbruch',.46);addTrauma(.25);e.gone=1;e.s.off=true;nearT=0;zonenNeu();for(const k of[.25,.5,.8])dust(e.x+12,e.y+e.h*k,11,'#8a6a4a',240,.8);hitStop(.06);if(ROOM==='level'){SAVE.broken.push(e.id);saveNow()}};
 /* Boot: wartet am Steg, rudert hinueber, wartet, kommt zurueck. Jeder Ruderschlag schiebt */
 const BOOTT=6.2,BOOTW=1.5;
 function bootU(tm){const z=2*(BOOTT+BOOTW),q=((tm%z)+z)%z,h=q<z/2?0:1,u=lim((q-h*z/2-BOOTW)/BOOTT,0,1),s=u*u*u*(u*(u*6-15)+10),st=u>0&&u<1?1:0;return{x:h?1-s:s,d:h?-1:1,st,u,v:st?30*u*u*(1-u)*(1-u)/1.875:0}}
@@ -157,22 +157,22 @@ function worldStep(dt){
  /* Die Flamme meldet sich zu Beginn und nach dem Laternenmann */
  if(ROOM==='level'&&!window.__manual&&!talk.on&&!P.dead&&P.ground){if(!SAVE.intro&&P.x<400&&time>.9&&!frozen){SAVE.intro=1;saveNow();say('Die Flamme',['Er hat die Sonne verschluckt.','Aber nicht alles von ihr.','Finde den Rest. Bring ihn mir.'])}
   else if(SAVE.lflame&&!SAVE.after&&!bflame&&!frozen&&(!boss||boss.done)){SAVE.after=1;saveNow();say('Die Flamme',['So warm waren wir lange nicht.','Schau nicht hinauf.','Weiter. Es gibt noch mehr.'])}}
- if(!(voice.t>.3&&areaT>3.3))areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=ROOM==='prolog'?0:3.4;if(STORY()||ROOM==='prolog')snd(220,330,1.4,'sine',.04)}}
+ if(!(voice.t>.3&&areaT>3.3))areaT-=dt;let a=LV.areas[0];for(const q of LV.areas)if(P.x>=q.x&&(!q.x1||P.x<q.x1&&P.y>q.y))a=q;if(a!==area){area=a;if(!a.seen){a.seen=1;areaT=ROOM==='prolog'?0:3.4;if(STORY()||ROOM==='prolog')ton('ort',.2)}}
  for(let i=0;i<3;i++)amb[i]+=(a.amb[i]*(1-.34*gloom)-amb[i])*Math.min(1,dt*(1.2+gloom));
  if(P.sit>0){P.sit-=dt;if(I.x||I.jumpP||I.dashP||I.atkP)P.sit=0}
  /* treibende Boote */
  for(const o of ows)if(o.mv){const m=o.mv,nx=bootX(m,time),d=nx-o.x;o.x=nx;if(P.on===o&&P.ground&&!P.dead){P.x+=d;P.ox+=d}}
  /* morsche Planken */
- for(const o of ows)if(o.k[0]==='c'){if(!o.off&&!o.t&&P.on===o&&P.ground){o.t=.55;if(o.k==='cbrand')noise(.4,900,.1,'bandpass',0,2200);else{noise(.18,900,.07);snd(160,120,.2,'sawtooth',.02)}}if(o.t>0){o.t-=dt;if(!o.off){o.sh=1;if(Math.random()<.2)dust(o.x+Math.random()*o.w,o.y+12,1,'#8a6a4a',50,.5)}if(o.t<=0){if(!o.off){o.off=true;o.t=2.6;dust(o.x+o.w/2,o.y+8,14,'#6a4e38',150,.8);noise(.2,700,.1)}else{o.off=false;o.t=0;o.sh=0}nearT=0}}}
+ for(const o of ows)if(o.k[0]==='c'){if(!o.off&&!o.t&&P.on===o&&P.ground){o.t=.55;if(o.k==='cbrand')ton('docht',.3,.7);else{ton('knarz',.24)}}if(o.t>0){o.t-=dt;if(!o.off){o.sh=1;if(Math.random()<.2)dust(o.x+Math.random()*o.w,o.y+12,1,'#8a6a4a',50,.5)}if(o.t<=0){if(!o.off){o.off=true;o.t=2.6;dust(o.x+o.w/2,o.y+8,14,'#6a4e38',150,.8);ton('brett',.3,1,0,o.x+o.w/2)}else{o.off=false;o.t=0;o.sh=0}nearT=0}}}
  canTalk=nearest('npc',64)||(BARE&&nearest('altar',66))||nearest('rune',50);doorStep(dt);
  for(const e of LV.ents){if(e.sh>0)e.sh-=dt;const d=Math.abs(e.x-P.x-11),dy=Math.abs(e.y-P.y-P.h);
-  if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(e.i>cpNow){cpNow=e.i;if(ROOM==='level')SAVE.cp=e.i;if(ROOM==='wald')SAVE.cp2=e.i;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);if(ROOM==='prolog')snd(147,131,1.1,'sine',.07);else{snd(300,600,.5,'sine',.08);snd(450,900,.6,'sine',.06,.12)}buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);snd(400,700,.3,'sine',.05)}}
-  if((e.t==='heart'||e.t==='skill')&&!e.gone&&!P.dead&&d<34&&dy<60){e.gone=1;hitStop(.1);addTrauma(.3);dust(e.x,e.y-40,40,'#ffb347',220,1.1,-80);snd(260,520,.5,'sine',.1);snd(390,780,.7,'sine',.08,.15);snd(520,1040,.9,'sine',.07,.3);buzz(30);
+  if(e.t==='shrine'&&P.ground&&!P.dead&&d<46&&dy<30){if(!e.lit||cpNow!==e.i){if(e.i>cpNow){cpNow=e.i;if(ROOM==='level')SAVE.cp=e.i;if(ROOM==='wald')SAVE.cp2=e.i;if(ROOM==='prolog'&&!PRAC)SAVE.pcp=e.i;e.lit=1;P.hp=P.max;embers=0;P.safe={x:P.x,y:P.y};dust(e.x,e.y-52,30,'#ffb347',160,1,-120);if(ROOM==='prolog')ton('tief',.22);else{ton('schale',.4)}buzz(15);saveNow()}}else if(P.hp<P.max&&!foes.some(f=>f.awake&&Math.abs(f.x-e.x)<300)){P.hp=P.max;dust(e.x,e.y-52,16,'#ffb347',120,.8,-120);ton('heil',.3)}}
+  if((e.t==='heart'||e.t==='skill')&&!e.gone&&!P.dead&&d<34&&dy<60){e.gone=1;hitStop(.1);addTrauma(.3);dust(e.x,e.y-40,40,'#ffb347',220,1.1,-80);ton('fund',.44);buzz(30);
    if(e.t==='heart'){SAVE.heart=true;SAVE.hpMax=6;P.max=6;P.hp=6;say('Herzkohle',['Sie schlägt noch.'])}else{SAVE.skill=true;P.charge=1;say('Glutwirbel',['Halt ihn fest. Dann lass los.'])}saveNow()}
-  if(e.t==='lever'&&!e.on&&d<50&&dy<60&&(P.atk>0||d<20)){e.on=1;SAVE.gate=true;saveNow();thud(.7);addTrauma(.3);snd(90,60,.8,'sawtooth',.05);for(const q of LV.ents)if(q.t==='gate'){q.open=.01}}
-  if(e.t==='boards'&&!e.gone&&P.y+P.h>e.y&&P.y<e.y+e.h&&!P.dead){const q=P.x+22<=e.x+2?1:P.x>=e.x+e.w-2?-1:0;if(q&&(q>0?e.x-P.x-22:P.x-e.x-e.w)<5){if(P.dash>0&&P.face===q)smash(e);else if(I.x===q&&!(e.sh>0)){e.sh=.22;e.k_=(e.k_||0)+1;if(e.k_%3===1){noise(.08,700,.09);snd(120,90,.1,'sawtooth',.015)}dust(e.x+12-q*14,P.y+8+Math.random()*20,3,'#8a6a4a',60,.5)}}}
+  if(e.t==='lever'&&!e.on&&d<50&&dy<60&&(P.atk>0||d<20)){e.on=1;SAVE.gate=true;saveNow();ton('hebel',.4);ton('tor',.36,1,.25);addTrauma(.3);for(const q of LV.ents)if(q.t==='gate'){q.open=.01}}
+  if(e.t==='boards'&&!e.gone&&P.y+P.h>e.y&&P.y<e.y+e.h&&!P.dead){const q=P.x+22<=e.x+2?1:P.x>=e.x+e.w-2?-1:0;if(q&&(q>0?e.x-P.x-22:P.x-e.x-e.w)<5){if(P.dash>0&&P.face===q)smash(e);else if(I.x===q&&!(e.sh>0)){e.sh=.22;e.k_=(e.k_||0)+1;if(e.k_%3===1){ton('brett',.2,1.1)}dust(e.x+12-q*14,P.y+8+Math.random()*20,3,'#8a6a4a',60,.5)}}}
   if(e.t==='gate'&&e.open&&!e.gone){e.open+=dt*.9;if(e.open>=1){e.gone=1;e.s.off=true;nearT=0;zonenNeu()}}}
- for(const f of floaters){f.t+=dt;const dx=P.x+11-f.x,dy=P.y+18-f.y,d=Math.hypot(dx,dy)||1,v=f.t<.35?0:Math.min(620,260+f.t*420);f.vx*=.95;f.vy*=.95;f.x+=(f.vx+dx/d*v)*dt;f.y+=(f.vy+dy/d*v)*dt;if(f.t>.35&&d<16){f.dead=1;embers++;snd(700+embers*90,900+embers*120,.12,'sine',.05);if(embers>=5){embers=0;if(P.hp<P.max){P.hp++;dust(P.x+11,P.y+16,14,'#ffb347',120,.6,-100);snd(400,900,.3,'sine',.07)}}}}
+ for(const f of floaters){f.t+=dt;const dx=P.x+11-f.x,dy=P.y+18-f.y,d=Math.hypot(dx,dy)||1,v=f.t<.35?0:Math.min(620,260+f.t*420);f.vx*=.95;f.vy*=.95;f.x+=(f.vx+dx/d*v)*dt;f.y+=(f.vy+dy/d*v)*dt;if(f.t>.35&&d<16){f.dead=1;embers++;ton('glut',.2,1+embers*.06);if(embers>=5){embers=0;if(P.hp<P.max){P.hp++;dust(P.x+11,P.y+16,14,'#ffb347',120,.6,-100);ton('heil',.34)}}}}
  floaters=floaters.filter(f=>!f.dead&&f.t<8);
 
  /* leiser Hinweis: aus der Grube steigen Funken, solange die Kohle noch dort liegt */

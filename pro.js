@@ -15,7 +15,7 @@ function buildProlog(){LV=blank();LV.x0=0;LV.x1=13090;LV.fall=1400;LV.start=[90,
  LV.eyes=[[2330,330],[2700,400],[3480,300],[4350,350],[4860,330],[5340,320],[6010,400],[6260,140],[7330,60],[8130,130],[8560,190],[9320,150],[10460,140],[10980,190]].map(([x,y],i)=>({x,y,b:i*1.7}));
  LV.voices=[[200,'Komm.'],[1400,'Komm herein.'],[5900,'Hier oben.'],[9560,'Näher.'],[11640,'Du frierst.']].map(([x,l])=>({x,l}));
  LV.pools=[[4050,5430,604]];LV.lamps=[];LV.decor=[];LV.backs=[];BARE=true;voice={l:'',t:0,q:[]};LV.got=0;sol(12960,240,520,1200,'s');return LV}
-const whisper=()=>snd(98,82,1.6,'sine',.05);
+const whisper=()=>ton('tief',.2);
 /* ---------- Stimme der Flamme: vertonte Zeilen ---------- */
 const VOX={'Komm.':'k1','Komm herein.':'k2','Hier oben.':'k3','Näher.':'k4','Du frierst.':'k5','Endlich.':'k6','Spring. Ich trage dich.':'k7','Er hat die Sonne verschluckt.':'i1','Aber nicht alles von ihr.':'i2','Finde den Rest. Bring ihn mir.':'i3','Ja. Genau so.':'b1','Schlag zu. Und hör nicht auf.':'b2','So warm waren wir lange nicht.':'a1','Schau nicht hinauf.':'a2','Weiter. Es gibt noch mehr.':'a3','Hier war ich schon einmal.':'k8','Nimm ihn.':'k9','Lauf.':'k10','Sie lässt mich nicht los.':'k11','Nicht stehen bleiben.':'k12','Jetzt ist ihnen warm.':'c1','Das sind nur die anderen.':'c2'};
 let vbuf=null,vnow=null,sinceV=99;
@@ -26,12 +26,12 @@ function vox(l){voxStop();const b=vbuf&&vbuf[VOX[l]];if(!b||mute||!OPT.voice)ret
 /* ---------- Uebergang zwischen Kapiteln: Tafel im Dunkeln, dann laeuft er von links ins Bild ---------- */
 let SIM=null,card=null,arrive=0,fadeV=1.6;
 function walkIn(){P.x=6;P.ox=6;arrive=1.15;frozen=true;fadeV=.75;fade=1;if(!BARE)scarf.forEach((s,i)=>{s.x=s.px=P.x+11-i*3;s.y=s.py=P.y+8})}
-function passage(room,a,b){ended=0;outE=null;frozen=false;start(room,true);LV.areas[0].seen=1;walkIn();card={t:0,m:3.1,a,b};snd(73,73,3,'sine',.09);snd(110,110,2.6,'sine',.05,.3)}
+function passage(room,a,b){ended=0;outE=null;frozen=false;start(room,true);LV.areas[0].seen=1;walkIn();card={t:0,m:3.1,a,b};ton('tief',.4)}
 function cardDraw(){const t=card.t,a=lim(Math.min((t-.3)/.7,(card.m-t)/.6),0,1);g.fillStyle='#070e0c';g.fillRect(0,0,W,H);g.globalAlpha=a;g.textAlign='center';g.fillStyle='#c98a4a';g.font='400 19px Fell,Georgia,serif';g.fillText(card.a,W/2,H/2-26);g.fillStyle='#ecdfc4';g.font='400 44px Fell,Georgia,serif';g.fillText(card.b,W/2,H/2+20);const w=90*a;g.fillStyle='#ff9a3a';g.fillRect(W/2-w,H/2+40,w*2,1.5);g.globalAlpha=1}
 function proStep(dt){if(ROOM!=='prolog')return;
  sinceV+=dt;for(const v of LV.voices)if(!v.s&&P.x>v.x&&!P.dead&&!frozen){if(P.x>v.x+620)v.s=1;else if(sinceV>5){v.s=1;sinceV=0;voice.q.push(v.l)}}
  if(voice.t>0)voice.t-=dt;else if(voice.q.length&&!talk.on&&areaT<=.4){voice.l=voice.q.shift();voice.m=voice.t=2.7+voice.l.length*.06;if(!vox(voice.l))whisper()}
- for(const k of LV.kz){const d=k.x-P.x-11,w=k.late?LV.got:d<330&&d>-400&&Math.abs(k.y-P.y)<330;if(!!k.on!==!!w){if(w){k.w=(k.w||0)+dt;if(k.w>.12+(k.late?Math.abs(k.x-12060)*.003:0)){k.on=1;k.w=0;noise(.09,1500,.05,'bandpass',0,3200);dust(k.x,k.y-k.h*.9,5,'#ffc25a',50,.6,-60)}}else{k.on=0;k.w=0;noise(.2,700,.035,'bandpass');for(let i=0;i<4;i++)parts.push({x:k.x+(Math.random()-.5)*20,y:k.y-k.h*.8,vx:(Math.random()-.5)*14,vy:-26-Math.random()*20,l:1.4,m:1.4,c:'#7d8a86',s:2.6,g:-10})}}k.a+=((k.on?1:0)-k.a)*Math.min(1,dt*6)}
+ for(const k of LV.kz){const d=k.x-P.x-11,w=k.late?LV.got:d<330&&d>-400&&Math.abs(k.y-P.y)<330;if(!!k.on!==!!w){if(w){k.w=(k.w||0)+dt;if(k.w>.12+(k.late?Math.abs(k.x-12060)*.003:0)){k.on=1;k.w=0;ton('docht',.2,1,0,k.x);dust(k.x,k.y-k.h*.9,5,'#ffc25a',50,.6,-60)}}else{k.on=0;k.w=0;ton('docht',.07,.6,0,k.x);for(let i=0;i<4;i++)parts.push({x:k.x+(Math.random()-.5)*20,y:k.y-k.h*.8,vx:(Math.random()-.5)*14,vy:-26-Math.random()*20,l:1.4,m:1.4,c:'#7d8a86',s:2.6,g:-10})}}k.a+=((k.on?1:0)-k.a)*Math.min(1,dt*6)}
  if(LV.gotT>0)LV.gotT-=dt;
  if(LV.got===1&&!bflame&&!frozen){LV.got=2;LV.gotT=4;for(const v of LV.voices)v.s=1;voice.q.push('Endlich.')}
  if(LV.got===2&&P.x>12195&&P.x<12320&&!LV.fly){LV.fly=1;voice.q.push('Spring. Ich trage dich.')}}
@@ -42,7 +42,7 @@ function doorStep(dt){if(arrive>0){arrive-=dt;frozen=arrive>0;return}if(ended||f
  Prolog: er laeuft seitlich durch den hellen Bogen, der Schal zieht hinterher. */
 const torEnde=()=>outE?.plain?2.3:3.1,torAuf=()=>ended>90?1:ease(lim((ended-.45)/.85,0,1)),torRein=()=>lim((ended-1.15)/1.25,0,1);
 const outX=()=>{if(arrive>0)return .6;if(!ended||ended>90||!outE)return 0;if(outE.plain)return .46;const d=outE.x-P.x-11;return Math.abs(d)<5||ended>.7?0:Math.sign(d)*Math.min(.5,Math.abs(d)/26)},outK=()=>{if(!ended||!outE)return null;if(outE.plain)return{y:lim((P.x+11-outE.x+24)/50,0,1)*15,a:1,s:1};const k=torRein();return{y:k*15,a:1-ease(lim((k-.72)/.28,0,1)),s:1-.3*k,hin:ended>.42,k}};
-function takeScarf(e){e.gone=1;frozen=true;letGo();P.vx=0;voice.q=[];voice.t=0;P.face=e.x>P.x?1:-1;flameAt(e.x,e.y-48);bflame.st='rise';bflame.y1=e.y-118;bflame.pro=1;snd(98,196,2,'sine',.09);noise(.7,900,.06,'bandpass',0,1700);dust(e.x,e.y-46,26,'#ff8a3a',150,1,-90)}
+function takeScarf(e){e.gone=1;frozen=true;letGo();P.vx=0;voice.q=[];voice.t=0;P.face=e.x>P.x?1:-1;flameAt(e.x,e.y-48);bflame.st='rise';bflame.y1=e.y-118;bflame.pro=1;ton('schale',.42);ton('ort',.3,1,.3);dust(e.x,e.y-46,26,'#ff8a3a',150,1,-90)}
 function gotScarf(){BARE=false;LV.got=1;P.hasDbl=true;scarf.forEach((s,i)=>{s.x=s.px=P.x+11-i*3*P.face;s.y=s.py=P.y+8});LV.areas[2].amb=[128,124,112]}
 function levelDone(){SAVE.time+=time;time=0;SAVE.chap=2;SAVE.cp2=-1;saveNow();passage('wald','Kapitel 2','Der Aschewald')}
 function proDone(){SAVE.time+=time;time=0;SAVE.pro=2;SAVE.cp=-1;saveNow();passage('level','Kapitel 1','Das Moor')}
