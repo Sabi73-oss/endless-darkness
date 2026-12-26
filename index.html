@@ -97,6 +97,12 @@ button.karte b{font-size:23px}button.karte small{font:400 15px Georgia,serif;lin
 <script src="art.js"></script>
 <script src="ui.js"></script>
 <script src="main.js"></script>
-<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!playing)location.reload()})</script>
+<div id="neu" hidden style="position:fixed;z-index:60;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:7px 16px;background:rgba(8,14,12,.88);border:1px solid #6d5a37;border-radius:3px;color:#ffd9a0;font:15px Georgia,serif;white-space:nowrap;pointer-events:none"></div>
+<script>(()=>{if(!('serviceWorker'in navigator))return;const S=navigator.serviceWorker,alt=!!S.controller,el=document.getElementById('neu'),frei=()=>typeof playing==='undefined'||!playing;let fertig=false,txt='';
+const zeig=t=>{txt=t;el.textContent=t};setInterval(()=>{el.hidden=!txt||!frei();if(fertig&&frei())neu()},300);
+const neu=()=>{fertig=false;try{sessionStorage.neu=1}catch(e){}location.reload()};
+try{if(sessionStorage.neu){delete sessionStorage.neu;zeig('Neue Version ist da');setTimeout(()=>{if(txt==='Neue Version ist da')zeig('')},3500)}}catch(e){}
+if(alt){S.addEventListener('controllerchange',()=>{fertig=true});S.addEventListener('message',e=>{if(e.data&&e.data.lade!==undefined)zeig('Neue Version wird geladen, '+e.data.lade+' %')})}
+addEventListener('load',()=>S.register('sw.js',{updateViaCache:'none'}).then(r=>{const w=()=>{const n=r.installing;if(n&&alt){zeig('Neue Version wird geladen');n.addEventListener('statechange',()=>{if(n.state==='redundant'){zeig('Laden unterbrochen, es geht gleich weiter');setTimeout(()=>r.update().catch(()=>{}),4000)}})}};r.addEventListener('updatefound',w);w();if(r.waiting)r.waiting.postMessage('los');const u=()=>r.update().catch(()=>{});u();document.addEventListener('visibilitychange',()=>{if(!document.hidden)u()})}).catch(()=>{}))})()</script>
 </body>
 </html>
