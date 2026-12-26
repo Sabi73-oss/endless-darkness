@@ -53,11 +53,11 @@ function bossStep(dt){if(boss.kind)return kStep(dt);const b=boss,A=b.A,px=P.x+11
   const Q=L.filter(q=>q!==b.last),c=Q[Math.floor(Math.random()*Q.length)];b.combo=['suck','hide','throw'].includes(c)?0:b.ph===3?(Math.random()<.7?2:1):b.ph===2&&Math.random()<.6?1:0;attack(c);return}
  case'turn':fr('w1');if(b.t<=0){b.f=dir;bossAct('walk',.1)}return;
  case'back':fr('w3');mv(-b.f*620*Math.min(1,b.t/.16));if(Math.random()<.5)dust(b.x,y,1,'#8d8178',90,.4);if(b.t<=0){b.f=dir;b.combo=b.ph>1?1:0;attack('thrust')}return;
- case'sweepW':fr('sw0');if(b.t>.22)b.f=dir;if(ad>100)mv(b.f*150);if(b.t<=0){bossAct('sweep',.17);noise(.18,1300,.2,'bandpass',0,400)}return;
- case'sweep':fr('sw1');mv(b.f*240);bhit(-20,108,42,0);if(Math.random()<.8)dust(b.x+b.f*(40+Math.random()*130),y,1,'#8d8178',110,.4);if(b.t<=0)rest(.78,'sw1');return;
- case'smashW':fr('sm0');if(b.t>.2)b.f=dir;if(b.t>.2&&ad>92)mv(b.f*150);if(b.t<=0){bossAct('smash',.11);noise(.12,800,.2,'bandpass')}return;
+ case'sweepW':fr(k<.45?'sw0':'L0');if(b.t>.22)b.f=dir;if(ad>100)mv(b.f*150);if(b.t<=0){bossAct('sweep',.17);noise(.18,1300,.2,'bandpass',0,400)}return;
+ case'sweep':fr(k<.6?'L1':'L2');mv(b.f*240);if(k<.8)bhit(-20,108,42,0);if(Math.random()<.8)dust(b.x+b.f*(40+Math.random()*130),y,1,'#8d8178',110,.4);if(b.t<=0)rest(.78,'sw1');return;
+ case'smashW':fr(k<.55?'sm0':'L3');if(b.t>.2)b.f=dir;if(b.t>.2&&ad>92)mv(b.f*150);if(b.t<=0){bossAct('smash',.11);noise(.12,800,.2,'bandpass')}return;
  case'smash':fr('sm1');if(k>.35)bhit(24,104,160,0);if(b.t<=0){thud(1.3);addTrauma(.6);buzz(24);const x=b.x+b.f*96;dust(x,y,26,'#8d8178',230,.7);wave(x+b.f*18,y,b.f,b.ph===3?350:300,1.7,36);if(b.ph>1)wave(b.x-b.f*40,y,-b.f,270,1.4,32);rest(1.05,'sm1')}return;
- case'thrustW':fr('th0');if(b.t>.2)b.f=dir;mv(-b.f*44);if(b.t<=0){bossAct('thrust',.34);noise(.22,1700,.2,'bandpass',0,600);b.th=b.x}return;
+ case'thrustW':fr(k<.3?'th0':'L5');if(b.t>.2)b.f=dir;mv(-b.f*44);if(b.t<=0){bossAct('thrust',.34);noise(.22,1700,.2,'bandpass',0,600);b.th=b.x}return;
  case'thrust':fr('th1');mv(b.f*(b.ph===3?1020:880)*Math.max(.12,1-k*1.05));if(k<.8)bhit(0,122,86,30);if(b.t<=0)rest(.72,'th1');return;
  case'throwW':fr('sm0');if(b.t>.2)b.f=dir;if(b.t<=0){bossAct('throw',9);b.lan={x:b.x+b.f*62,y:y-60,v:b.f*(b.ph===3?760:660),d:b.f,r:0,back:0};noise(.2,900,.16,'bandpass');for(let i=0;i<6;i++)noise(.03,2600,.05,'bandpass',i*.07)}return;
  case'throw':{fr('tw1');const l=b.lan;l.r+=dt*l.d*11;l.y+=((y-24)-l.y)*Math.min(1,dt*9);l.v-=l.d*(b.ph===3?1000:860)*dt;l.x+=l.v*dt;if(!l.back&&l.v*l.d<0){l.back=1;b.hitDone=false;l.v=0}l.x=lim(l.x,A.x0-10,A.x1+10);if(Math.random()<.35)dust(l.x,y,1,'#8d8178',80,.4);if(!b.hitDone&&over({x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-5},R(l.x-17,l.y-20,34,42)))b.hitDone=hurt(1,l.x);
@@ -75,7 +75,7 @@ function bossStep(dt){if(boss.kind)return kStep(dt);const b=boss,A=b.A,px=P.x+11
  case'fed':fr('suck');if(b.t<=0){b.combo=1;attack('smash',.9);b.lit=1}return;
  case'suckR':fr('w3');b.lit=0;if(b.t<=0){bossAct('walk',.2);b.cd=.35}return;
  case'blind':fr('hurt');mv(-b.f*26);if(b.t<=0){bossAct('walk',.2);b.cd=.4}return;
- case'rest':fr(b.t<.26?'w1':b.rf||'w1');if(b.t<=0){b.lit=0;bossAct('walk',.2);b.cd=b.ph===3?.12:b.ph===2?.28:.45}return}}
+ case'rest':{const v=b.tm-b.t,n=b.rf==='sw1'?(v<.13?'L2':'L7'):b.rf==='sm1'?(v<.24?'sm1':'L4'):b.rf==='th1'?(v<.1?'th1':v<.36?'L6':'L7'):b.rf||'w1';fr(b.t<.26?'w1':n)}if(b.t<=0){b.lit=0;bossAct('walk',.2);b.cd=b.ph===3?.12:b.ph===2?.28:.45}return}}
 
 /* ---------- Grosse Flammen ----------
  Jeder grosse Gegner huetet eine Flamme der Sonne. Wer sie nimmt, wird staerker. */
