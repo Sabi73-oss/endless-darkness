@@ -62,6 +62,8 @@ function gather(){near=solids.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&s.
 const frei=(x,y)=>!near.some(s=>!s.off&&over({x,y,w:P.w,h:P.h},s));
 function move(dx,dy){const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/8)||1;for(let i=0;i<n;i++){
  P.x+=dx/n;for(const s of near)if(!s.off&&over(P,s)){const up=P.y+P.h-s.y;if(up>0&&up<=(P.ground?11:P.dash>0?16:14)&&P.vy>=-60&&!near.some(q=>!q.off&&over({x:P.x,y:s.y-P.h,w:P.w,h:P.h},q))){P.y=s.y-P.h;P.vy=0;P.ground=true;P.on=s}else{P.x=dx>0?s.x-P.w:s.x+s.w;P.vx=0}}
+ /* flache Kante eines Stamms oder Stegs: einfach hinauftreten, statt darunter durchzufallen */
+ if(P.vy>=0&&(P.coy>.085||P.dash>0))for(const s of nearO)if(!s.off&&!s.mv){const up=P.y+P.h-s.y;if(up>0&&up<=11&&P.x+P.w>s.x&&P.x<s.x+s.w&&frei(P.x,s.y-P.h)){P.y=s.y-P.h;P.vy=0;P.ground=true;P.on=s;dy=0}}
  const f0=P.y+P.h;P.y+=dy/n;for(const s of near)if(!s.off&&over(P,s)){if(dy<0){const l=P.x+P.w-s.x,r=s.x+s.w-P.x;if(l<=12&&frei(P.x-l,P.y)){P.x-=l;continue}if(r<=12&&frei(P.x+r,P.y)){P.x+=r;continue}}if(dy>0){P.y=s.y-P.h;P.ground=true;P.on=s}else{P.y=s.y+s.h;P.jumping=false}P.vy=0;dy=0}
  if(dy>0)for(const s of nearO)if(!s.off&&f0<=s.y+1&&P.y+P.h>=s.y&&P.x+P.w>s.x&&P.x<s.x+s.w){P.y=s.y-P.h;P.ground=true;P.on=s;P.vy=0;dy=0}}}
 const touching=d=>near.some(s=>!s.off&&!s.slick&&over({x:P.x+d,y:P.y+4,w:P.w,h:P.h-12},s));
