@@ -178,6 +178,7 @@ function worldStep(dt){
  /* leiser Hinweis: aus der Grube steigen Funken, solange die Kohle noch dort liegt */
  if(ROOM==='level'&&!SAVE.heart&&Math.abs(P.x-2790)<620&&Math.random()<dt*7){const x=2700+Math.random()*70,u=Math.random();parts.push({x,y:440-u*150,vx:14+Math.random()*16,vy:-46-Math.random()*40,l:2.2,m:2.2,c:u<.5?'#ffb347':'#ff7a2a',s:2+Math.random()*2,g:-14})}
  foesStep(dt);if(boss)bossStep(dt);flameStep(dt);firesStep(dt);spukStep(dt);proStep(dt);waldStep(dt);if(LV.lifts){fleckenStep(dt);schildStep(dt)}else if(flecken.length)fleckenStep(dt);spurStep();if(wpnT>0)wpnT-=dt;
- if(ROOM==='arena'&&!P.dead&&!foes.length){arenaPause-=dt;if(arenaPause<=0){const w=WAVES[arenaWave%WAVES.length];arenaPause=1.2;const r=P.x<LV.x0+480;w.forEach((k,i)=>spawnFoe({k,x:LV.x0+(r?860-i*120:100+i*120),y:LV.gy,f:r?-1:1,rise:1}));arenaWave++}}
+ if(ROOM==='arena'&&!P.dead&&!foes.length){arenaPause-=dt;if(arenaPause<=0){const W_=SAVE.lflame?[...WAVES,...WAVES2]:WAVES,w=W_[arenaWave%W_.length];arenaPause=1.2;const r=P.x<LV.x0+480;w.forEach((k,i)=>spawnFoe({k,x:LV.x0+(r?860-i*120:100+i*120),y:LV.gy,f:r?-1:1,rise:1}));arenaWave++}}
  if(ended){ended+=dt;if(ended>torEnde()&&ended<90){const o=outE;ended=99;ROOM==='prolog'?proDone():ROOM==='level'?levelDone():showEnd()}}}
+const WAVES2=[['knecht'],['kroete'],['knecht','witch'],['kroete','drowned'],['knecht','knecht'],['guard','kroete']];
 const WAVES=[['drowned'],['crawler','crawler'],['drowned','drowned'],['witch'],['guard'],['witch','drowned'],['guard','drowned'],['guard','witch']];
