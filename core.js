@@ -21,7 +21,7 @@ let solids=[],ows=[],spikes=[],waters=[],dummies=[],near=[],nearO=[],nearT=0;
 const P={x:80,y:360,w:22,h:40,vx:0,vy:0,face:1,ground:false,wall:0,coy:0,wcoy:0,wdir:0,buf:0,lock:0,dash:0,cool:0,hasDash:true,charge:1,hasDbl:true,jumping:false,atk:0,atkCd:0,adir:'side',warm:0,combo:0,comboT:0,sq:1,sqv:0,dead:0,cling:0,spin:0,fly:false,dbuf:0,target:null,homing:null,ox:80,oy:360,inv:0,hp:5,slam:false,stuck:0,chg:0,safe:null,safeT:0,gone:0,sit:0,land:0,on:null,q:''};
 let ROOM='level',time=0,deaths=0,parts=[],ghosts=[],cuts=[],frozen=false;
 const scarf=Array.from({length:16},()=>({x:80,y:370,px:80,py:370}));
-function place(x,y){Object.assign(P,{x,y,man:null,atkAge:9,mom:0,skid:0,dg:0,lean:0,vx:0,vy:0,dash:0,hasDash:true,charge:1,hasDbl:true,dead:0,lock:0,atk:0,atkCd:0,buf:0,jumping:false,spin:0,fly:false,dbuf:0,target:null,homing:null,ox:x,oy:y,wall:0,wcoy:0,coy:0,slam:false,stuck:0,chg:0,combo:0,comboT:0,gone:0,q:'',hatk:'',moved:false,warm:0,land:0,on:null});P.safe={x,y};nearT=0;scarf.forEach((s,i)=>{s.x=s.px=x-i*4*P.face;s.y=s.py=y+i})}
+function place(x,y){Object.assign(P,{x,y,man:null,sw:null,vault:0,atkAge:9,mom:0,skid:0,dg:0,lean:0,vx:0,vy:0,dash:0,hasDash:true,charge:1,hasDbl:true,dead:0,lock:0,atk:0,atkCd:0,buf:0,jumping:false,spin:0,fly:false,dbuf:0,target:null,homing:null,ox:x,oy:y,wall:0,wcoy:0,coy:0,slam:false,stuck:0,chg:0,combo:0,comboT:0,gone:0,q:'',hatk:'',moved:false,warm:0,land:0,on:null});P.safe={x,y};nearT=0;scarf.forEach((s,i)=>{s.x=s.px=x-i*4*P.face;s.y=s.py=y+i})}
 /* ---------- Eingabe ---------- */
 const I={atkDir:'',atkCancel:false,x:0,jump:false,jumpP:false,dashP:false,atkP:false,hold:false,rel:false},keys={};
 const ATKK=['KeyJ','KeyX'];
@@ -69,20 +69,18 @@ function move(dx,dy){const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/8)||1
 const touching=d=>near.some(s=>!s.off&&!s.slick&&over({x:P.x+d,y:P.y+4,w:P.w,h:P.h-12},s));
 function dust(x,y,n,col,sp=120,life=.35,gv=300){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*sp*2,vy:(Math.random()-.8)*sp,l:life*(.6+Math.random()*.6),m:life,c:col,s:2+Math.random()*3,g:gv})}
 function refill(){P.charge=1;P.hasDash=true;P.hasDbl=true}
-function findTarget(){let best=null,bd=1e9;const cx=P.x+11,cy=P.y+20;for(const d of dummies){if(d.dead>0||d.hook)continue;const dx=d.x-cx,dy=d.y-cy,dist=Math.hypot(dx,dy);if(dist>C.reach)continue;
+function findTarget(){let best=null,bd=1e9;const cx=P.x+11,cy=P.y+20;for(const d of dummies){if(d.dead>0)continue;const dx=d.x-cx,dy=d.y-cy,dist=Math.hypot(dx,dy);
+  if(d.hook){if(!SAVE.kette||dist>285||dist<44||dy>60||dx*(I.x||P.face)<-60||P.ground&&foes.some(f=>f.st!=='die'&&Math.abs(f.x-cx)<330&&Math.abs(f.y-cy)<200))continue}else if(!P.hasDash||dist>C.reach)continue;
   if(near.some(s=>!s.off&&[.25,.5,.75].some(k=>{const x=cx+dx*k,y=cy+dy*k;return x>s.x&&x<s.x+s.w&&y>s.y&&y<s.y+s.h})))continue;const score=dist+(dx*P.face<0?140:0);if(score<bd){bd=score;best=d}}return best}
-/* ---------- Kettensichel ----------
- Weite Schlaege, zieht leichte Gegner heran und dich an Haken durch die Luft */
+/* ---------- Schuerhaken ----------
+ Lange Eisenstange: sticht auf Abstand, stemmt vom Boden hoch, haengt sich in Haken ein.
+ Haken gehoeren zum Dash, nie zum Schlag. SAVE.kette heisst aus alten Spielstaenden so. */
 const kette=()=>SAVE.kette&&SAVE.cur==='kette'&&!BARE;
-let wpnT=0;function swapWpn(){if(!SAVE.kette||BARE||P.dead||frozen||P.atk>.05)return;SAVE.cur=kette()?'sichel':'kette';wpnT=.35;P.atkCd=Math.max(P.atkCd,.12);P.combo=0;for(let i=0;i<4;i++)noise(.03,2300+i*300,.07,'bandpass',i*.05);snd(kette()?240:420,kette()?420:240,.1,'triangle',.05);buzz(8)}
-/* Haken oder Schlag? Wer kaempft, schlaegt. Nach oben gewischt oder ohne Boden unter den Fuessen geht es zum Haken. */
-function hakenFrei(dir){const cx=P.x+11,cy=P.y+20,B=hurtBoxes();
- if(dir==='up')return!B.some(b=>Math.abs(b.x+b.w/2-cx)<b.w/2+34&&b.y+b.h/2<cy-20&&b.y+b.h>cy-120);
- const f=I.x?Math.sign(I.x):P.face;if(B.some(b=>{const d=(b.x+b.w/2-cx)*f;return d>-20&&d<b.w/2+128&&b.y<cy+34&&b.y+b.h>cy-40}))return false;
- if(P.ground)return!B.some(b=>Math.abs(b.x+b.w/2-cx)<330&&Math.abs(b.y+b.h/2-cy)<200);
- const boden=[...solids,...ows].some(s=>!s.off&&cx>s.x&&cx<s.x+s.w&&s.y>=P.y+P.h-6&&s.y<P.y+P.h+170);
- return!(boden&&B.some(b=>Math.abs(b.x+b.w/2-cx)<300&&Math.abs(b.y+b.h/2-cy)<200))}
-function findHook(up){if(!kette())return null;let b=null,bd=1e9;const cx=P.x+11,cy=P.y+16;for(const d of dummies){if(!d.hook||d.dead>0)continue;const dx=d.x-cx,dy=d.y-cy,l=Math.hypot(dx,dy);if(l>285||l<44||dy>120||!up&&dx*P.face<-60)continue;if(near.some(s=>!s.off&&[.25,.5,.75,.92].some(k=>{const x=cx+dx*k,y=cy+dy*k;return x>s.x&&x<s.x+s.w&&y>s.y&&y<s.y+s.h})))continue;const q=l+(dx*P.face<0?130:0);if(q<bd){bd=q;b=d}}return b}
+const eisen=(v=1,f=1)=>{snd(1240*f,1190*f,.2,'triangle',.034*v);snd(1890*f,1840*f,.13,'sine',.022*v);snd(2960*f,2900*f,.07,'sine',.012*v)};
+let wpnT=0;function swapWpn(){if(!SAVE.kette||BARE||P.dead||frozen||P.atk>.05||P.slam)return;SAVE.cur=kette()?'sichel':'kette';wpnT=.35;P.atkCd=Math.max(P.atkCd,.1);P.combo=0;P.atkAge=9;noise(.06,1500,.07,'bandpass',0,2600);eisen(.8,kette()?1:1.35);buzz(8)}
+/* Schwung am Haken: im Bogen unter dem Haken durch, dann hoch hinaus */
+const SR=72;function schwung(dt){const w=P.sw,h=w.h;w.t+=dt/.2;const k=Math.min(1,w.t),e=k*k*(1.6-.6*k),a=w.a+(w.b-w.a)*e,x=h.x+Math.sin(a)*SR-11,y=h.y+Math.cos(a)*SR-20;let zu=false;if(frei(x,y)){P.x=x;P.y=y}else zu=true;P.vx=P.vy=0;P.face=w.d;
+ if(k>=1||zu){P.homing=null;P.sw=null;h.dead=.45;P.vx=zu?0:w.d*C.run*1.08;P.vy=-640;P.jumping=false;P.spin=.34;P.cool=.06;refill();whoosh();dust(h.x,h.y,8,'#ffc27a',190,.4)}}
 /* ---------- Schlag ---------- */
 let atkId=0,hitSet=new Set();
 function autoDir(){const px=P.x+11,py=P.y+20;for(const b of hurtBoxes()){const dx=Math.max(b.x-px,px-b.x-b.w,0),top=b.y-py,bot=py-(b.y+b.h);if(!P.ground&&dx<22&&top>8&&top<90)return'down';if(dx<14&&bot>18&&bot<70)return'up'}return'side'}
@@ -90,27 +88,28 @@ function startAttack(dir,cancel){
  if(P.slam||P.dead||P.gone)return;
  const fall=dir==='down'&&!P.ground,soft=!fall&&cancel&&P.atkCd>.1&&P.atkAge<.2;
  if(P.atkCd>0&&!soft&&!(fall&&P.adir!=='slam')){if(dir||P.atkCd<.2)P.q=dir||'auto';return}
- {const h=!P.slam&&(dir===''||dir==='up'||dir==='side')&&hakenFrei(dir)?findHook(dir==='up'):null;if(h){P.q='';P.atkCd=.25;P.homing=h;P.hk0={x:P.x+11,y:P.y+16};P.face=h.x>P.x+11?1:-1;P.jumping=false;P.combo=0;P.atk=0;for(let i=0;i<6;i++)noise(.025,2500,.07,'bandpass',i*.035);snd(900,300,.12,'square',.03);return}}
  P.q='';atkId++;if(!soft)hitSet=new Set();P.atkAge=0;P.warm=.05;
- if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=880;P.vx=0;P.dash=0;P.jumping=false;P.combo=0;snd(420,90,.22,'sawtooth',.05);return}
+ if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=kette()?940:880;P.vx=kette()?P.vx*.35:0;P.dash=0;P.jumping=false;P.combo=0;if(kette())swish(.8);else snd(420,90,.22,'sawtooth',.05);return}
  if(!dir||dir==='down')dir=autoDir();P.adir=dir;
  if(dir==='side'){P.combo=P.comboT>0&&!soft?P.combo%3+1:1;if(I.x)P.face=P.wall?-P.wall:Math.sign(I.x)}else P.combo=0;
- const big=P.combo===3;if(big&&SAVE.lflame&&SAVE.up1!=='herz'&&!BARE)flameHit();const kt=kette();P.atk=kt?(big?.34:.25):big?.24:.19;P.atkCd=kt?(big?.86:.5):big?.5:.3;if(kt)for(let i=0;i<4;i++)noise(.025,2100+i*260,.05,'bandpass',i*.04);P.comboT=P.atkCd+.28;
+ const big=P.combo===3;const kt=kette();P.wel=0;if(big&&SAVE.lflame&&SAVE.up1!=='herz'&&!BARE){if(kt)P.wel=1;else flameHit()}P.atk=kt?(big?.27:.19):big?.24:.19;P.atkCd=kt?(big?.56:P.combo===2?.36:.33):big?.5:.3;if(kt){if(big)P.warm=.09;if(dir==='side'&&P.ground&&!P.wall&&(!I.x||I.x===P.face)){const x=P.x+11+P.face*30;/* Ausfallschritt, aber nie ueber eine Kante */
+  if(near.some(s=>!s.off&&x>s.x&&x<s.x+s.w&&Math.abs(s.y-P.y-P.h)<4)&&!targets().some(q=>{const d=(q.x+q.w/2-P.x-11)*P.face;return d>-30&&d<q.w/2+46&&q.y<P.y+P.h&&q.y+q.h>P.y-20})){P.vx=P.face*(big?330:P.combo===2?210:270);P.lock=Math.max(P.lock,.07)}}}P.comboT=P.atkCd+.28;
  swish(big?.8:1.1+P.combo*.08)}
-function atkRect(){if(kette()&&!P.slam){const a=P.atkAge||0,k=lim((a-.04)/.12,.15,1);if(P.adir==='spin')return R(P.x-84,P.y-40,190,112);if(P.adir==='up')return R(P.x-24,P.y+4-104*k,66,104*k);if(P.adir==='side'){const L=(P.combo===3?136:P.combo===2?106:122)*k,[t,h]=P.combo===3?[-42,88]:P.combo===2?[-22,64]:[-4,36];return R(P.face>0?P.x+4:P.x+18-L,P.y+t,L,h)}}
+function atkRect(){if(kette()){if(P.slam)return R(P.x-4,P.y+8,30,60);if(P.adir==='spin')return R(P.x-71,P.y-36,164,96);if(P.adir==='up')return R(P.x-10,P.y-66,42,78);if(P.adir==='side'){const L=P.combo===1?88:P.combo===2?80:84,[t,h]=P.combo===1?[-14,38]:P.combo===2?[-48,84]:[-44,86];return R(P.face>0?P.x+2:P.x+20-L,P.y+t,L,h)}}
  if(P.adir==='spin')return R(P.x-62,P.y-34,146,92);if(P.adir==='up')return R(P.x-20,P.y-58,62,62);if(P.adir==='down')return R(P.x-20,P.y+P.h-14,62,56);if(P.slam)return R(P.x-14,P.y+8,50,52);
  const L=P.combo===3?74:62;return R(P.face>0?P.x+4:P.x+P.w-4-L,P.y-16,L,54)}
 /* Treffer auf irgendetwas: Gegner, Boss, Bretter */
 function attackStep(dt){P.atkAge=(P.atkAge||0)+dt;
- if(!(P.atk>0)||P.warm>0)return;const b=atkRect(),dmg=P.adir==='spin'?3:P.slam?2:P.combo===3?2:1;
- let any=false;for(const t of targets())if(!hitSet.has(t.o)&&over(b,t)){hitSet.add(t.o);const r=t.hit(dmg,P.x+11,P.slam?'slam':P.adir);if(r)any=r;if(r&&kette()&&P.adir==='side'&&P.combo<3&&t.o.K&&PULL[t.o.k]&&t.o.st!=='die'&&!(time<(t.o.zug||0))){const d=P.x+11-t.o.x;if(Math.abs(d)>62){t.o.push=(d-Math.sign(d)*48)*5.9;t.o.zug=time+2.4;t.o.st='flinch';t.o.hop=0;t.o.ram=0;t.o.zwei=0;if(t.o.k==='kroete')t.o.hy=0;t.o.t=.3;t.o.stg=1;for(let i=0;i<4;i++)noise(.03,1900,.06,'bandpass',i*.05)}}}
- if(any){charge(P.slam?.1:.16);if(P.adir==='down'){P.vy=-500;P.jumping=false;P.hasDbl=true}else if(P.slam){P.slam=false;P.atk=0;P.vy=-430;P.hasDbl=true;P.atkCd=.6;P.q='';P.jumping=false}
-  else if(P.adir==='side'&&P.ground&&any!=='soft'){P.vx=-P.face*(kette()?60:150);P.lock=Math.max(P.lock,.07)}else if(P.adir==='side'&&any==='boss'&&!kette()){P.vx=-P.face*300;P.lock=.2}
+ if(!(P.atk>0)||P.warm>0)return;if(P.wel&&P.atkAge>.16){P.wel=0;flameHit()}const b=atkRect(),dmg=P.adir==='spin'?3:P.slam?2:P.combo===3?2:1;
+ let any=false;for(const t of targets())if(!hitSet.has(t.o)&&over(b,t)){hitSet.add(t.o);const r=t.hit(dmg,P.x+11,P.slam?'slam':P.adir);if(r)any=r;if(r&&kette()&&!P.slam){/* die gluehende Spitze haelt auf Abstand */
+  const dx=t.x+t.w/2-P.x-11,sp=P.adir==='side'&&Math.abs(dx)-t.w/2>34;eisen(r==='schild'?1.5:1,r==='boss'||r==='schild'?.8:1);const X=lim(P.x+11+P.face*68,t.x+4,t.x+t.w-4),Y=lim(P.y+2,t.y+4,t.y+t.h-4);for(let i=0;i<(sp?9:4);i++)parts.push({x:X,y:Y,vx:P.face*(40+Math.random()*240),vy:-40-Math.random()*200,l:.42,m:.42,c:i%3?'#ffb347':'#fff0c4',s:1.6+Math.random()*2,g:560});if(sp&&t.o.K&&t.o.st!=='die')t.o.push*=1.5}}
+ if(any){charge(P.slam?.1:.16);if(P.adir==='down'){P.vy=-500;P.jumping=false;P.hasDbl=true}else if(P.slam){const k=kette();P.slam=false;P.atk=0;P.vy=k?-590:-430;P.hasDbl=true;P.atkCd=k?.42:.6;P.q='';P.jumping=false;if(k){P.vault=.2;eisen(1.2,.9)}}
+  else if(P.adir==='side'&&P.ground&&any!=='soft'){if(kette()){P.vx=-P.face*70;P.lock=Math.max(P.lock,.05)}else{P.vx=-P.face*150;P.lock=Math.max(P.lock,.07)}}else if(P.adir==='side'&&any==='boss'&&!kette()){P.vx=-P.face*300;P.lock=.2}
   /* Treffer in der Luft tragen kurz */
   if(P.adir==='side'&&!P.ground&&any!=='soft'&&!P.slam&&P.vy>-90)P.vy=-90}}
 function charge(v){if(SAVE.up1==='herz')v*=2;if(!P.hasDash&&P.dash<=0){P.charge=Math.min(1,P.charge+v);P.hasDash=P.charge>=1}}
 /* Treffer gegen den Spieler */
-function hurt(n,fromX,hard){if(P.inv>0||P.dead||P.gone||P.dash>0||P.dg>0||P.homing||frozen||GOD)return false;P.hp-=n;P.man=null;P.inv=1.25;P.vx=(P.x+11<fromX?-1:1)*280;P.vy=-230;P.lock=.26;P.atkCd=.5;P.jumping=false;P.slam=false;P.atk=0;P.q='';P.combo=0;P.chg=0;P.wall=0;hurts++;
+function hurt(n,fromX,hard){if(P.inv>0||P.dead||P.gone||P.dash>0||P.dg>0||P.homing||frozen||GOD)return false;P.hp-=n;P.man=null;P.vault=0;P.inv=1.25;P.vx=(P.x+11<fromX?-1:1)*280;P.vy=-230;P.lock=.26;P.atkCd=.5;P.jumping=false;P.slam=false;P.atk=0;P.q='';P.combo=0;P.chg=0;P.wall=0;hurts++;
  addTrauma(.6);hitStop(.12);buzz(40);dust(P.x+11,P.y+20,14,'#ffb46a',210,.45);edgeFlash();snd(230,60,.25,'sawtooth',.09);noise(.12,900,.1);if(P.hp<=0)die();return true}
 let GOD=false,hurts=0;
 function die(){if(P.dead)return;P.dead=1.5;deaths++;addTrauma(.7);hitStop(.15);buzz(60);dust(P.x+11,P.y+20,34,'#ff8a2a',240,.9,120);edgeFlash();snd(300,40,.8,'sawtooth',.09);snd(150,30,1,'sine',.1)}
@@ -127,11 +126,13 @@ function step(dt){
  /* ueber die Kante ziehen: weich hochgleiten, Eingaben werden gemerkt */
  if(P.man){const m=P.man;m.t+=dt/m.T;const k=Math.min(1,m.t),e=q=>q*q*(3-2*q);P.x=m.x0+(m.x1-m.x0)*e(lim((k-.46)/.54,0,1));P.y=m.y0+(m.y1-m.y0)*e(lim(k*2.1,0,1));P.vx=P.vy=0;P.face=m.d;P.atkAge=(P.atkAge||0)+dt;P.inv-=dt;P.atkCd-=dt;P.wall=0;if(I.jumpP)P.buf=.16;if(I.dashP)P.dbuf=.16;if(k>=1){P.man=null;P.ground=true;P.on=m.s;P.coy=.1;P.hasDbl=true;P.vx=I.x===m.d?m.d*C.run*.8:0;P.sq=.95}worldStep(dt);I.jumpP=I.dashP=I.atkP=I.rel=false;return}
  const G=2*C.jumpH/(C.apex*C.apex),JV=G*C.apex;
- P.buf=I.jumpP?.13:P.buf-dt;P.coy-=dt;P.wcoy-=dt;P.lock-=dt;P.cool-=dt;P.atk-=dt;P.atkCd-=dt;P.warm-=dt;P.spin-=dt;P.inv-=dt;P.stuck-=dt;P.comboT-=dt;P.land-=dt;P.mom-=dt;P.skid-=dt;P.dg-=dt;
+ P.buf=I.jumpP?.13:P.buf-dt;P.coy-=dt;P.wcoy-=dt;P.lock-=dt;P.cool-=dt;P.atk-=dt;P.atkCd-=dt;P.warm-=dt;P.spin-=dt;P.inv-=dt;P.stuck-=dt;P.comboT-=dt;P.land-=dt;P.mom-=dt;P.vault-=dt;P.skid-=dt;P.dg-=dt;
  for(const d of dummies)d.dead-=dt;
  const was=P.ground,fallV=P.vy;
- if(P.homing){const d=P.homing,dx=d.x-P.x-11,dy=d.y-P.y-20,l=Math.hypot(dx,dy),v=(d.hook?820:950)*dt;if(ghosts.length<24&&!d.hook)ghosts.push({x:P.x,y:P.y,f:P.face,l:.22});
-  if(l<=v+(d.hook?20:6)){P.x+=dx*(d.hook?.6:1);P.y+=dy*(d.hook?.6:1);d.dead=d.hook?.45:2.2;addTrauma(d.hook?.12:.25);hitStop(d.hook?.02:.05);buzz(12);dust(d.x,d.y,d.hook?9:18,d.hook?'#ffc27a':'#9dff7a',220,.4);snd(220,70,.14,'square',.05);if(!d.hook)snd(500,1100,.2,'sine',.06);else noise(.06,2600,.1,'highpass');refill();P.homing=null;P.vy=-560;P.vx=P.face*C.run;P.jumping=false;P.spin=.34;P.cool=.06}
+ if(P.homing){const d=P.homing,dx=d.x-P.x-11,dy=d.y-P.y-20,l=Math.hypot(dx,dy),v=(d.hook?900:950)*dt;if(ghosts.length<24&&!P.sw&&(!d.hook||Math.random()<.22))ghosts.push({x:P.x,y:P.y,f:P.face,l:.22});
+  if(P.sw)schwung(dt);
+  else if(d.hook&&l<=SR+v){/* einhaken */const w=I.x||P.face,a=Math.atan2(P.x+11-d.x,P.y+20-d.y),q=lim(a,-1.5,1.5);P.sw={h:d,t:0,d:w,a:q,b:w*1.2};addTrauma(.12);hitStop(.03);buzz(12);eisen(1.6,.85);dust(d.x,d.y,9,'#ffc27a',200,.4)}
+  else if(l<=v+6){P.x+=dx;P.y+=dy;d.dead=2.2;addTrauma(.25);hitStop(.05);buzz(12);dust(d.x,d.y,18,'#9dff7a',220,.4);snd(220,70,.14,'square',.05);snd(500,1100,.2,'sine',.06);refill();P.homing=null;P.vy=-560;P.vx=P.face*C.run;P.jumping=false;P.spin=.34;P.cool=.06}
   else{P.x+=dx/l*v;P.y+=dy/l*v;P.vx=dx/l*v/dt;P.vy=0}
   if(I.dashP)P.dbuf=.13;if(I.atkP)P.hatk=I.atkDir||'auto';if(I.jumpP)P.buf=.13;I.jumpP=I.dashP=I.atkP=I.rel=false;worldStep(dt);return}
  if(P.hatk){I.atkP=true;I.atkDir=P.hatk==='auto'?'':P.hatk;P.hatk=''}
@@ -142,10 +143,10 @@ function step(dt){
  if(side&&I.x===side&&P.vy>-70&&!P.slam&&P.dash<=0&&P.buf<=0&&P.atk<=0){const s=near.find(s=>!s.off&&!s.slick&&!s.door&&!s.mv&&s.w>=22&&s.y>P.y+3&&s.y<P.y+31&&over({x:P.x+side*7,y:P.y,w:P.w,h:P.h},s));if(s){const x1=side>0?s.x+3:s.x+s.w-P.w-3,y1=s.y-P.h;if(frei(P.x,y1)&&frei(x1,y1)&&!spikes.some(q=>!q.off&&over({x:x1,y:y1,w:P.w,h:P.h},q))){P.man={t:0,T:.2,d:side,s,x0:P.x,y0:P.y,x1,y1};P.jumping=false;P.fly=false;P.chg=0;P.wall=0;P.face=side;noise(.05,500,.05);dust(P.x+(side>0?22:0),s.y+2,4,'#8d7f7c',60,.3)}}}
  P.wall=grab;if(P.ground){P.fly=false;P.coy=.1+1/240;P.hasDbl=true}
  if(P.charge<1&&P.dash<=0&&(P.ground||P.wall)){P.charge=Math.min(1,P.charge+dt/(P.wall?.3:C.recharge*(SAVE.up1==='herz'?.6:1)));if(P.charge>=1){snd(500,1000,.1,'sine',.035);dust(P.x+11,P.y+5,7,'#ffb347',80,.4,-60)}}
- P.hasDash=P.charge>=1&&!BARE;P.target=P.hasDash?findTarget():null;P.dbuf=I.dashP?.13:P.dbuf-dt;
+ P.hasDash=P.charge>=1&&!BARE;P.target=BARE?null:findTarget();P.dbuf=I.dashP?.13:P.dbuf-dt;
  if(P.stuck>0&&P.buf>0)P.buf=.13;
- if(P.dbuf>0&&P.hasDash&&P.cool<=0&&P.stuck<=0){P.dbuf=0;P.fly=false;P.charge=0;P.hasDash=false;P.jumping=false;P.slam=false;P.atk=Math.min(P.atk,0);P.chg=0;whoosh();dust(P.x+11,P.y+20,10,'#ff8a2a',150);
-  if(P.target){P.homing=P.target;P.face=P.target.x>P.x+11?1:-1;P.dash=0}else{let d=I.x||P.face;if(P.wall)d=-P.wall;P.face=d;P.dash=C.dashT;P.cool=C.dashT+.1;P.lock=0}P.trail=0}
+ if(P.dbuf>0&&(P.hasDash||P.target?.hook)&&P.cool<=0&&P.stuck<=0){P.dbuf=0;P.fly=false;P.charge=0;P.hasDash=false;P.jumping=false;P.slam=false;P.atk=Math.min(P.atk,0);P.chg=0;whoosh();dust(P.x+11,P.y+20,10,'#ff8a2a',150);
+  if(P.target){P.homing=P.target;P.sw=null;P.face=P.target.x>P.x+11?1:-1;P.dash=0;if(P.target.hook)eisen(.7,1.25)}else{let d=I.x||P.face;if(P.wall)d=-P.wall;P.face=d;P.dash=C.dashT;P.cool=C.dashT+.1;P.lock=0}P.trail=0}
  /* Glutwirbel: halten, loslassen. Kostet die Glut im Schal. */
  if(SAVE.skill&&I.hold&&P.hasDash&&!P.slam&&P.dash<=0){P.chg+=dt;if(P.chg>=.62&&P.chg-dt<.62){snd(300,900,.2,'sine',.06);buzz(10);dust(P.x+11,P.y+15,10,'#ffc04a',120,.4,-80)}}
  if(I.rel||!I.hold){if(P.chg>=.62&&P.hasDash){atkId++;hitSet=new Set();P.adir='spin';P.combo=0;P.atk=.34;P.atkCd=.55;P.warm=.03;P.atkAge=0;P.charge=0;P.hasDash=false;P.vy=Math.min(P.vy,-80);addTrauma(.25);swish(.6);snd(180,60,.3,'sawtooth',.07);for(let i=0;i<22;i++){const a=i/22*6.28;parts.push({x:P.x+11+Math.cos(a)*40,y:P.y+18+Math.sin(a)*22,vx:Math.cos(a)*180,vy:Math.sin(a)*90,l:.4,m:.4,c:i%2?'#ffb347':'#ff6a1a',s:4,g:0})}}P.chg=0}
@@ -168,7 +169,8 @@ function step(dt){
   if(P.wall&&P.vy>=0){P.face=-P.wall;P.cling-=dt;P.vy=P.cling>0?0:Math.min(P.vy,C.slide);P.vx=P.wall*60;if(I.x===-P.wall){P.vx=I.x*C.run;P.wall=0}if(P.cling<=0&&Math.random()<.2)dust(P.x+(P.wall>0?22:0),P.y+32,1,'#8d7f7c',40)}}
  P.ground=false;{const d0=P.dash>0;move(P.vx*dt,P.vy*dt);if(d0&&P.vx===0&&P.dash<C.dashT-.02){P.dash=0;P.mom=0;if(P.on===null||!P.ground)P.cool=Math.min(P.cool,.05)}}
  if(!P.ground&&P.vy>=0){const f=near.find(s=>!s.off&&over({x:P.x,y:P.y+1,w:P.w,h:P.h},s))||nearO.find(s=>!s.off&&Math.abs(P.y+P.h-s.y)<1.01&&P.x+P.w>s.x&&P.x<s.x+s.w);if(f){P.ground=true;P.on=f}}
- if(P.ground&&P.slam){P.slam=false;P.atk=0;P.atkCd=.26;P.stuck=.24;P.lock=.24;P.vx=0;P.sq=.7;addTrauma(.3);dust(P.x+11,P.y+40,14,'#a08c80',200);snd(110,40,.2,'sine',.12);noise(.08,300,.12);if(P.on?.k==='stamm')stammBruch(P.on);slamLand()}
+ if(P.ground&&P.slam&&kette()){/* hochstemmen */P.slam=false;P.atk=0;P.atkCd=.14;P.vy=-Math.sqrt(2*G*140);P.vault=.24;P.ground=false;P.jumping=false;P.hasDbl=true;P.coy=0;P.sq=1.12;P.vx=I.x*C.run;addTrauma(.18);buzz(10);dust(P.x+11,P.y+40,10,'#a08c80',170);for(let i=0;i<8;i++)parts.push({x:P.x+11,y:P.y+38,vx:(Math.random()-.5)*260,vy:-60-Math.random()*160,l:.4,m:.4,c:'#ffb347',s:2,g:600});eisen(1.5,.8);noise(.07,300,.1);if(P.on?.k==='stamm')stammBruch(P.on);slamLand();P.on=null}
+ else if(P.ground&&P.slam){P.slam=false;P.atk=0;P.atkCd=.26;P.stuck=.24;P.lock=.24;P.vx=0;P.sq=.7;addTrauma(.3);dust(P.x+11,P.y+40,14,'#a08c80',200);snd(110,40,.2,'sine',.12);noise(.08,300,.12);if(P.on?.k==='stamm')stammBruch(P.on);slamLand()}
  else if(P.ground&&!was&&fallV>200){const k=Math.min(1,(fallV-200)/480);P.sq=.92-.16*k;P.sqv=0;P.hart=fallV>600&&!I.x;P.land=P.hart?.24:.05+.07*k;dust(P.x+11,P.y+40,3+k*8|0,'#8d7f7c',80+k*80);stepSound(.7+k)}
  attackStep(dt);
  const pb={x:P.x+4,y:P.y+5,w:P.w-8,h:P.h-7};for(const s of spikes)if(!s.off&&over(pb,s)){hazard('thorn');break}
