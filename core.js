@@ -173,7 +173,7 @@ function fx(dt){P.sqv+=((1-P.sq)*620-P.sqv*30)*dt;P.sq+=P.sqv*dt;if(Math.abs(P.s
  for(let i=1;i<scarf.length;i++){const s=scarf[i],vx=(s.x-s.px)*.84,vy=(s.y-s.py)*.84;s.px=s.x;s.py=s.y;const k=i/scarf.length;
   s.x+=vx-f*(34+16*gust)*dt*(1.2-k*.4);s.y+=vy+((hin?90:P.hasDash?16-46*k:58)*dt)+Math.sin(t*8.5-i*.62)*.24*k*(P.hasDash?1:.3);
   if(P.ground&&s.y>P.y+P.h-2-k*3)s.y=P.y+P.h-2-k*3;
-  const q=scarf[i-1];let dx=s.x-q.x,dy=s.y-q.y,d=Math.hypot(dx,dy)||1;const L=(SAVE.lflame?7.3:5.9)*(hin?.6*(outK().s||1):1);s.x=q.x+dx/d*L;s.y=q.y+dy/d*L}
+  const q=scarf[i-1];let dx=s.x-q.x,dy=s.y-q.y,d=Math.hypot(dx,dy)||1;const L=(SAVE.lflame?7.3:5.9)*(hin?.38*(outK().s||1):1);s.x=q.x+dx/d*L;s.y=q.y+dy/d*L}
  /* nicht einknicken */
  for(let i=2;i<scarf.length;i++){const a=scarf[i-2],b=scarf[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<9&&!hin){b.x=a.x+dx/d*9;b.y=a.y+dy/d*9}}
  if(P.hasDash&&!P.dead&&!(outE?.plain&&ended>.8)&&Math.random()<.2){const s=scarf[9+Math.random()*7|0];parts.push({x:s.x,y:s.y,vx:-f*20-10,vy:-30-Math.random()*30,l:.7,m:.7,c:Math.random()<.5?'#ffb347':'#ff6a1a',s:2,g:-20})}}
