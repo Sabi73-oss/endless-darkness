@@ -3,7 +3,7 @@
  Dein Feuer veraendert den Weg: Ranken brennen weg, verkohlte Baeume stuerzen als Bruecke,
  Kohlenmeiler tragen dich mit heisser Luft, trockene Bretter fangen Feuer. */
 const AW={"FL":[[0,520,300,"e"],[520,760,250,"e"],[760,1050,300,"e"],[1050,1190,400,"t"],[1190,1520,300,"e"],[1520,1700,230,"e"],[1700,1980,150,"e"],[1980,2500,330,"t"],[2500,3050,150,"e"],[3050,3492,320,"t"],[3492,3900,150,"e"],[3900,4700,220,"e"],[4700,5350,-260,"e"],[5350,5560,-60,"t"],[5560,5680,-190,"e"],[5680,5900,-60,"t"],[5900,6500,-260,"e"],[6500,6800,-170,"e"],[6800,7440,-80,"e"],[7440,8000,-80,"e"],[8000,8250,0,"e"],[8250,8900,60,"e"],[8900,9176,0,"e"],[9176,9700,-330,"e"],[9700,10260,40,"t"],[10260,10400,-330,"e"],[10400,11000,40,"t"],[11000,11300,-330,"e"],[11300,12900,40,"t"],[12900,13200,-330,"e"],[13200,13520,-250,"e"],[13520,13960,40,"t"],[13960,14080,-250,"e"],[14080,14400,40,"t"],[14400,15200,-250,"e"],[15200,15560,-560,"e"],[15560,16126,-820,"e"],[16126,16900,-700,"e"],[16900,17400,-480,"e"],[17400,18120,-700,"e"],[18120,18300,-520,"e"],[18300,18480,-330,"e"],[18480,18880,-330,"e"],[18880,19380,-240,"e"],[19380,22260,-150,"e"]],"CE":[[7440,8000,-300],[8000,8940,-250]],"LE":[[5960,-640,166],[19760,-420,240]],"H":[17400,18060,-620,-480]};
-const STORY=()=>ROOM==='level'||ROOM==='wald';
+const CPK={level:'cp',wald:'cp2',glocken:'cp3',berg:'cp4'},STORY=()=>ROOM in CPK,VOICED=()=>ROOM==='prolog'||ROOM!=='level'&&STORY();
 function buildWald(){LV=blank();LV.x0=0;LV.x1=22220;LV.fall=1200;LV.start=[90,258];sol(-600,-1400,600,2900,'e',{slick:1});sol(22280,-1400,500,2900,'e',{slick:1});const[H0,H1,HD,HB]=AW.H;
  for(const[a,b,y,k]of AW.FL){const wand=[4700,9176,15200,15560].includes(a)?{slick:1}:{};if(a===H0){sol(a,y,b-a,HD-y,'e',{slick:1});sol(H1,HD,b-H1,1600-HD,'e');sol(a,HB,H1-a,1600-HB,'e');continue}sol(a,y,b-a,1600-y,'e',wand);if(k==='t')LV.spikes.push(R(a+4,y-12,b-a-8,16))}
  for(const[a,b,y]of AW.CE)sol(a,-1500,b-a,1500+y,'e',{nt:1,slick:1});sol(7404,-1500,40,1200,'e',{nt:1,slick:1});
@@ -83,9 +83,10 @@ Object.assign(KIND,{knecht:{hp:10,w:30,h:66,speed:58,range:84,wind:.66,hit:.15,r
  kraehe:{hp:3,w:34,h:26,speed:150,range:330,wind:.55,hit:.7,rest:1.15,dmg:1,see:360}});
 const WALDCOL={knecht:'#6a5a4c',kroete:'#7a6a58',kraehe:'#3a3436'},WALDPUSH={knecht:95,kroete:60,kraehe:220},WALDDROP={knecht:2,kroete:1,kraehe:1};
 VOICE.knecht=()=>{ton('v_knecht',.28)};VOICE.kroete=()=>{ton('v_kroete',.28)};VOICE.kraehe=()=>{for(let i=0;i<2;i++){if(!i)ton('v_kraehe',.26)}};
+const schildWeg=e=>{e.ohne=1;ton('holzbruch',.44);LV.schilde=LV.schilde||[];LV.schilde.push({x:e.x+e.face*22,y:e.y-34,vx:(P.x+11-e.x)*1.1,vy:-330,r:0,l:3,g:e.y})};
 /* Schild: gibt true zurueck, wenn der Schlag abprallt */
 function schild(e,fx,how){if(e.k!=='knecht'||e.ohne||how!=='side'||e.st==='rest'||e.st==='rise'||e.st==='flinch')return false;const vorn=(fx-e.x)*e.face>0;if(!vorn)return false;
- if(kette()&&P.combo===3){e.ohne=1;e.st='flinch';e.t=.55;e.stg=1.2;e.flash=.08;hitStop(.08);addTrauma(.3);buzz(18);ton('holzbruch',.44);LV.schilde=LV.schilde||[];LV.schilde.push({x:e.x+e.face*22,y:e.y-34,vx:(P.x+11-e.x)*1.1,vy:-330,r:0,l:3,g:e.y});return true}
+ if(kette()&&P.combo===3){e.st='flinch';e.t=.55;e.stg=1.2;e.flash=.08;hitStop(.08);addTrauma(.3);buzz(18);schildWeg(e);return true}
  e.schildT=.16;e.awake=true;if(e.st==='sleep'||e.st==='idle')e.st='alert',e.t=.3;hitStop(.03);addTrauma(.12);ton('schild',.42);for(let i=0;i<6;i++)parts.push({x:e.x+e.face*24,y:e.y-38,vx:e.face*(60+Math.random()*160),vy:-60-Math.random()*120,l:.35,m:.35,c:i%2?'#c9a878':'#ffc27a',s:2.4,g:500});P.vx=-P.face*210;P.lock=Math.max(P.lock,.1);return true}
 function waldFoe(e,dt,px,py,see0){const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?1:-1;
  if(e.k==='kroete'){const see=!P.dead&&!P.gone&&!(schonT>0)&&ad<K.see&&Math.abs(py-e.y)<260;

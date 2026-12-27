@@ -24,10 +24,12 @@ function hitBoss(d,fx,how){if(boss.kind)return kHit(d,fx,how);const b=boss,open=
  if(b.hp<=0&&b.st!=='dead'){b.st='dead';b.t=0;b.n=0;b.al=1;b.lan=null;waves=[];if(ROOM==='level'){SAVE.boss=true;saveNow()}addTrauma(.8);hitStop(.18);buzz(60);groan(110,1.8,.12);musicMode('sieg')}return'boss'}
 function bossAct(st,t){const b=boss;b.st=st;b.t=b.tm=t;b.hitDone=false;b.n=0}
 /* Schlagflaeche vor ihm, nach hinten nur ein kleines Stueck */
-const bhit=(r0,r1,y0,y1)=>{const b=boss;if(b.hitDone)return;const x0=b.x+b.f*r0,x1=b.x+b.f*r1;if(over({x:P.x+3,y:P.y+3,w:P.w-6,h:P.h-4},R(Math.min(x0,x1),b.y-y0,Math.abs(x1-x0),y0-y1)))b.hitDone=hurt(1,b.x)};
+const bhit=(r0,r1,y0,y1)=>{const b=boss;if(b.hitDone)return;const x0=b.x+b.f*r0,x1=b.x+b.f*r1;if(over({x:P.x+3,y:P.y+3,w:P.w-6,h:P.h-4},R(Math.min(x0,x1),b.y-y0,Math.abs(x1-x0),y0-y1))){if(PARB.includes(b.st)&&kannPar(b.x)){b.hitDone=true;parade(P.x+11+P.face*34,P.y+6,1);b.poke=0;b.combo=0;hitSet.add(b);b.par=1;b.parT=1.25;return}b.hitDone=hurt(1,b.x)}};
+/* Paradierte Hiebe werfen auch Bosse aus dem Tritt */
+const PARB=['sweep','smash','thrust'];function bossPar(dt){const b=boss;if(b.parT>0&&b.st!=='dead'){if(b.par){b.par=0;waves=[];bossAct('rest',1.25);b.rf=b.kind?'h0':'hurt'}b.parT-=dt}}
 function attack(c,q=1){const b=boss,k=(b.ph===3?.86:b.ph===2?.93:1)*q;b.last=c;if(c==='sweep'){bossAct('sweepW',.74*k);ton('knurr',.26)}else if(c==='smash'){bossAct('smashW',.86*k);groan(96,.6,.09)}else if(c==='thrust'){bossAct('thrustW',.64*k);ton('rassel',.26)}
  else if(c==='throw'){bossAct('throwW',.72*k);ton('rassel',.32)}else if(c==='suck'){b.suckCd=13;bossAct('suckW',.8);groan(70,1.4,.13)}else if(c==='hide'){b.hideCd=9;bossAct('hideO',.42);ton('gleiten',.34,.8)}else if(c==='blow'){bossAct('blowW',.95);ton('zug',.3)}}
-function bossStep(dt){if(boss.kind)return kStep(dt);const b=boss,A=b.A,px=P.x+11,dx=px-b.x,ad=Math.abs(dx),dir=dx>=0?1:-1,y=b.y;b.t-=dt;b.cd-=dt;b.flash-=dt;b.shake-=dt;b.blind-=dt;b.suckCd-=dt;b.hideCd-=dt;b.age+=dt;b.sq+=(1-b.sq)*Math.min(1,dt*13);const k=b.tm?1-Math.max(0,b.t)/b.tm:1,fr=n=>{if(b.fr!==n){b.fr=n;b.sq=.93}};
+function bossStep(dt){if(boss.parT>0)bossPar(dt);if(boss.kind)return kStep(dt);const b=boss,A=b.A,px=P.x+11,dx=px-b.x,ad=Math.abs(dx),dir=dx>=0?1:-1,y=b.y;b.t-=dt;b.cd-=dt;b.flash-=dt;b.shake-=dt;b.blind-=dt;b.suckCd-=dt;b.hideCd-=dt;b.age+=dt;b.sq+=(1-b.sq)*Math.min(1,dt*13);const k=b.tm?1-Math.max(0,b.t)/b.tm:1,fr=n=>{if(b.fr!==n){b.fr=n;b.sq=.93}};
  for(const l of b.lamps){l.t+=dt;l.g+=((l.on?1:0)-l.g)*Math.min(1,dt*7)}
  const mv=v=>{const o=b.x;b.x=lim(b.x+v*dt,A.x0+56,A.x1-56);return Math.abs(b.x-o)};
  if(b.st==='sleep'){fr('idle');b.eyes=.35;if(P.x>A.trig&&!P.dead&&P.ground){for(const h of A.h)h.off=false;nearT=0;bossAct('wake',2.2);nameT=3.4;musicMode('boss');groan(84,1.6,.1);buzz(30)}return}
