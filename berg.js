@@ -22,7 +22,7 @@ function buildBerg(){LV=blank();LV.k=4;LV.berg=1;LV.x0=0;LV.x1=16500;LV.fall=140
  foe('witch',3560,-310);
  foe('wicht',5760,-640);foe('wicht',5840,-640);foe('widder',6120,-640);
  foe('widder',7560,-1640);foe('wicht',7760,-1640);
- foe('kraehe',9720,-1980);foe('wicht',9800,-1760);
+ foe('kraehe',9965,-1980);foe('wicht',9800,-1760);
  foe('wicht',12820,-2260);foe('widder',13500,-2400);
  LV.boss={x0:14150,x1:15560,y:-2400,at:14860,trig:14420};
  LV.glut=[];LV.pools=[];LV.lamps=[];LV.decor=[];LV.backs=[];LV.deep=[];
