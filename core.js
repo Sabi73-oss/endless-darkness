@@ -88,7 +88,7 @@ function startAttack(dir,cancel){
  if(P.slam||P.dead||P.gone)return;
  const fall=dir==='down'&&!P.ground,soft=!fall&&cancel&&P.atkCd>.1&&P.atkAge<.2;
  if(P.atkCd>0&&!soft&&!(fall&&P.adir!=='slam')){if(dir||P.atkCd<.2)P.q=dir||'auto';return}
- P.q='';atkId++;if(!soft){hitSet=new Set();P.klar=time-(P.atkZ??-9)>.4}P.atkZ=time;P.atkAge=0;P.warm=.05;
+ P.q='';atkId++;if(!soft){hitSet=new Set();P.klar=time-(P.atkZ??-9)>(ham()?.95:.66)}P.atkZ=time;P.atkAge=0;P.warm=.05;
  if(dir==='down'&&!P.ground){P.slam=true;P.adir='slam';P.atk=9;P.atkCd=.3;P.vy=ham()?1000:kette()?940:880;P.vx=kette()?P.vx*.35:0;P.dash=0;P.jumping=false;P.combo=0;ton('sturz',.3,kette()?.9:1.1);return}
  if(!dir||dir==='down')dir=autoDir();P.adir=dir;
  if(dir==='side'){P.combo=P.comboT>0&&!soft?P.combo%(ham()?2:3)+1:1;if(I.x)P.face=P.wall?-P.wall:Math.sign(I.x)}else P.combo=0;
