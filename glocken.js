@@ -123,7 +123,7 @@ function glocknerKI(e,dt,px,py){const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?
  case'rest':if(e.t<=0){e.st='walk';e.cd=.35;e.reiz=0}return 0}
  return 0}
 /* Treffer, die nicht durchgehen */
-function meerSchild(e,fx,how){if(e.k==='nix'){if(e.st==='unter'||e.st==='auf'||e.st==='ab'&&e.t<.18)return'soft';e.reiz=(e.reiz||0)+(e.st==='rest'?0:1);return false}
+function meerSchild(e,fx,how){if(e.k==='moench'&&e.st==='stein'){if(ham()&&how!=='up'){e.hp-=2;e.flash=.1;hitStop(.07);addTrauma(.3);ton('versteint',.4,.8);dust(e.x,e.y-50,12,'#d8d8cc',170,.5);if(e.hp<=0){e.st='rest';e.hp=1;return false}return'schild'}hitStop(.03);addTrauma(.1);ton('spiegel',.2,.7);if(how==='side'){P.vx=-P.face*170;P.lock=Math.max(P.lock,.1)}return'schild'}if(e.k==='falter'&&e.st==='licht')return false;if(e.k==='nix'){if(e.st==='unter'||e.st==='auf'||e.st==='ab'&&e.t<.18)return'soft';e.reiz=(e.reiz||0)+(e.st==='rest'?0:1);return false}
  if(e.k!=='glockner'||how!=='side'||e.st==='rest'||e.st==='rise'||(fx-e.x)*e.face<=0)return false;if(ham()){ton('glocke',.4,1.2,0,e.x);if(P.combo===2){e.st='rest';e.t=1.1}return false}e.klirr=.3;e.reiz=(e.reiz||0)+1;e.awake=true;if(e.st==='idle')e.st='alert',e.t=.3;hitStop(.035);addTrauma(.14);ton('klang',.34,.7+Math.random()*.06,0,e.x);wellen.push({x:e.x+e.face*16,y:e.y-66,t:0,k:1});for(let i=0;i<6;i++)parts.push({x:e.x+e.face*24,y:e.y-60,vx:e.face*(60+Math.random()*160),vy:-60-Math.random()*120,l:.35,m:.35,c:i%2?'#c9b878':'#ffe2a0',s:2.2,g:500});P.vx=-P.face*(kette()?170:230);P.lock=Math.max(P.lock,.1);return'schild'}
 /* ---------- Schritt ---------- */
 function meerStep(dt){for(const w of wellen)w.t+=dt;if(wellen.length)wellen=wellen.filter(w=>w.t<(w.g?1.4:.8));if(LV.arena)arenaStep(dt);if(!LV.meer)return;beckenStep(dt);turmStep(dt);

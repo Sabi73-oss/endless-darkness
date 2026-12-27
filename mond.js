@@ -23,9 +23,9 @@ function mondMalen(c,m,R,t){const im=IMG.mond;if(!im)return;const w=R*2*(177.2/1
 let mondWill=null;function mondSieht(f,d,v=1){if(mondWill&&mondWill.v>v&&mondWill.t>0)return;mondWill={f,t:d,v}}
 const MONDART={moon(t){const s=this.ms||(this.ms={...mondNeu(),x:VW*.74,cx:cam.x,k:1,st:0,hp:0,cp:-2,seen:0,l:t,fl:0,bo:0,zi:null,zt:0}),dt=Math.min(.05,Math.max(0,t-s.l));s.l=t;
  const fight=boss&&boss.st!=='sleep'&&boss.st!=='dead',pr=ROOM==='level'?lim(cam.x/27000,0,1)*.6:ROOM==='wald'?.6+lim(cam.x/40000,0,1)*.4:LV.k?1:.5;
- if(s.room!==ROOM){s.room=ROOM;s.cx=cam.x;s.hp=P.hp;s.cp=cpNow;s.fl=FLAMES();s.zi=null}
+ if(s.room!==ROOM){s.room=ROOM;if(LV.mond)s.x=VW*.3;s.cx=cam.x;s.hp=P.hp;s.cp=cpNow;s.fl=FLAMES();s.zi=null}
  /* Er steht ruhig am Himmel, wandert langsam mit und kommt mit jedem Kapitel naeher */
- const dc=cam.x-s.cx;s.cx=cam.x;if(Math.abs(dc)<400)s.x-=dc*.045;const want=VW*(.76-.12*Math.sin(cam.x/5200));s.x+=(want-s.x)*Math.min(1,dt*.22);s.x=lim(s.x,VW*.2,VW*.85);
+ const dc=cam.x-s.cx;s.cx=cam.x;if(Math.abs(dc)<400)s.x-=dc*.045;const want=LV.mond?VW*(.3+(LV.blk?.nah||0)*.34):VW*(.76-.12*Math.sin(cam.x/5200));s.x+=(want-s.x)*Math.min(1,dt*.22);s.x=lim(s.x,VW*.2,VW*.85);
  const still=playing&&!frozen&&P.ground&&Math.abs(P.vx)<20;s.st=still?s.st+dt:Math.max(0,s.st-dt*3);
  if(!s.seen&&playing&&(P.x>620||ROOM!=='level')){s.seen=1;if(ROOM==='level')ton('tief',.34)}
  /* Anlaesse */
@@ -37,10 +37,10 @@ const MONDART={moon(t){const s=this.ms||(this.ms={...mondNeu(),x:VW*.74,cx:cam.x
  let f=!playing||!s.seen?0:1;const amFeuer=playing&&!fight&&LV.ents.some(e=>e.t==='shrine'&&e.lit&&Math.abs(e.x-P.x-11)<70&&Math.abs(e.y-P.y-P.h)<60);
  if(mondWill){mondWill.t-=dt;if(mondWill.t<=0)mondWill=null}
  if(f){if(mondWill)f=mondWill.f;else if(P.dead)f=3;else if(fight)f=boss.ph===3||P.hp<=1?3:2;else if(P.hp<=1)f=3;else if(amFeuer&&s.st>1.6)f=0;}
- const jetzt=mondWill&&(mondWill.f===4||mondWill.v>=5);if(jetzt)s.halt=0;mondGesicht(s,f,dt,jetzt&&s.f!==f&&s.lid<.5);
+ const jetzt=mondWill&&(mondWill.f===4||mondWill.v>=5);if(jetzt)s.halt=0;mondGesicht(s,f,dt,jetzt&&s.f!==f&&s.lid<.5);const bk=LV.mond&&LV.blk;if(bk&&s.seen){const na=bk.nah||0;s.f=s.n=P.dead?3:na>.3?1:2;s.g=undefined;s.lid=P.dead?0:Math.max(0,1-Math.max(bk.k*(bk.p===1?1.1:1),na*1.2))}
  /* Wohin er schaut: zu dir, im Kampf auch zum Gegner, und wenn du lange stehst, zu dem, was du uebersehen hast */
- const K=1+.3*pr+(P.dead?.42:0)+Math.min(.16,Math.max(0,s.st-2)*.03);s.k+=(K-s.k)*Math.min(1,dt*(P.dead?1.3:.7));const R=VH*.118*s.k,x=s.x,y=VH*.235-(this.vv||0)+Math.sin(t*.23)*4;
+ const K=1+(LV.mond?.45+(LV.blk?.nah||0)*2.3+(LV.blk?.k||0)*.12:0)+.3*pr+(P.dead?.42:0)+Math.min(.16,Math.max(0,s.st-2)*.03);s.k+=(K-s.k)*Math.min(1,dt*(P.dead?1.3:.7));const R=VH*.118*s.k,x=s.x,y=VH*(LV.mond?.25+(LV.blk?.nah||0)*.12:.235)-(this.vv||0)+Math.sin(t*.23)*4;
  s.zt-=dt;if(s.zt<=0){s.zt=1.6+Math.random()*2.4;s.zi=null;if(fight&&Math.random()<.4)s.zi=boss;else if(s.st>4&&Math.random()<.6)s.zi=LV.ents.find(e=>(e.t.startsWith('heart')||e.t==='skill'||e.t==='rune'&&!e.read)&&!e.gone&&Math.abs(e.x-P.x)<1300)||null}
  const zx=s.zi?s.zi.x:P.x+11,zy=s.zi?s.zi.y-40:P.y,px=VW/2-cam.x+zx,py=VH*.58-cam.y+zy,dx=px-x,dy=py-y,d=Math.hypot(dx,dy)||1,n=Math.min(1,d/(VH*.34));mondBlick(s,dx/d*n,dy/d*n,dt,P.dead?9:4.2);
  s.rot+=(lim(dx/VW,-.5,.5)*.1-s.rot)*Math.min(1,dt*1.2);s.glut+=((f===4?1.5:f===3?1.1:.55+.2*pr)-s.glut)*Math.min(1,dt*2);
- g.globalCompositeOperation='lighter';gi('pale',x,y,R*2.1,R*2.1,.24);if(s.glut>.9)gi('warm',x,y,R*1.7,R*1.7,(s.glut-.9)*.4);g.globalCompositeOperation='source-over';g.save();g.translate(x,y);g.rotate(s.rot);mondMalen(g,s,R,t);g.restore()}};
+ g.globalCompositeOperation='lighter';gi('pale',x,y,R*2.1,R*2.1,.24);if(bk&&bk.k>0)gi('pale',x,y,R*4.6,R*4.6,.5*bk.k);if(s.glut>.9)gi('warm',x,y,R*1.7,R*1.7,(s.glut-.9)*.4);g.globalCompositeOperation='source-over';g.save();g.translate(x,y);g.rotate(s.rot);mondMalen(g,s,R,t);g.restore()}};

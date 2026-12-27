@@ -82,7 +82,7 @@ function bossStep(dt){if(boss.kind==='r')return rStep(dt);if(boss.parT>0)bossPar
 /* ---------- Grosse Flammen ----------
  Jeder grosse Gegner huetet eine Flamme der Sonne. Wer sie nimmt, wird staerker. */
 let bflame=null,nameT=0,rage=0,gloom=0,fires=[];
-const FLAMES=()=>+!!SAVE.heart+ +!!SAVE.skill+ +!!SAVE.lflame+ +!!SAVE.heart2+ +!!SAVE.flame2+ +!!SAVE.heart3+ +!!SAVE.heart4+ +!!SAVE.flame4;
+const FLAMES=()=>+!!SAVE.heart+ +!!SAVE.skill+ +!!SAVE.lflame+ +!!SAVE.heart2+ +!!SAVE.flame2+ +!!SAVE.heart3+ +!!SAVE.heart4+ +!!SAVE.heart5+ +!!SAVE.flame4;
 function flameAt(x,y,y1){bflame={x,y,y0:y,y1:y1??y,st:'wait',t:0,a:0,k:1}}
 function flameStep(dt){nameT-=dt;rage-=dt;const f=bflame;if(!f)return;f.t+=dt;const px=P.x+11,py=P.y+14;
  if(f.st==='rise'){const k=ease(f.t/1.7);f.y=f.y0+(f.y1-f.y0)*k;f.k=.35+.65*k;if(f.t>1.7){f.st='wait';f.t=0;if(f.pro)frozen=false}else if(f.pro)frozen=true}
