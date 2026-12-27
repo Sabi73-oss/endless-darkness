@@ -38,7 +38,7 @@ function imSchatten(x,y,ich){const T=s=>{const u=s.y+s.h,o=s.y;if(o>=y)return fa
 /* ---------- Der Blick ---------- */
 const BLT1=[5.2,1.15,3.3,.55],BLT2=[2.4,1,3.9,.45];/* zu, Lider gehen auf, offen, Lider gehen zu */
 function blickStep(dt){const b=LV.blk,oben=P.x>10040&&P.x<11740&&P.y<-2250,wut=P.x>=11740,BLT=P.x>15330?BLT1:wut?BLT2:BLT1;b.wut=lim((b.wut||0)+(wut?dt*.7:-dt),0,1);b.nah=lim((b.nah||0)+(oben?dt*.35:-dt*.6),0,1);
- if(!P.dead){if(wut&&!b.mu){b.mu=1;musicMode('boss')}if(b.mu===1&&P.x>15330&&P.ground){b.mu=2;musicMode('sieg')}}
+ if(!P.dead){if(wut&&!b.mu){b.mu=1;musicMode('boss')}if(b.mu===1&&P.x<11600){b.mu=0;musicMode('calm')}if(b.mu===1&&P.x>15330&&P.ground){b.mu=2;musicMode('sieg')}}
  if(!b.an){if(P.x>430&&!P.dead)b.an=1,b.t=BLT[0]-1.4;else return}
  if(oben||P.dead){b.k=Math.max(0,b.k-dt*2);b.p=0;b.t=0;return}
  b.t+=dt;if(b.t>=BLT[b.p]){b.t=0;b.p=(b.p+1)%4;if(b.p===1){b.nr=(b.nr||0)+1;ton('mondauf',b.nr<4?.42:.26)};if(b.p===3)ton('mondzu',.3)}

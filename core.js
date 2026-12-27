@@ -28,7 +28,7 @@ const ATKK=['KeyJ','KeyX'];
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.code;keys[k]=true;unlock();if(k==='Escape'){toggleMenu();return}if(open())return;if(k==='Enter'&&talk.on){talkNext();return}if(['Space','KeyK','ArrowUp'].includes(k)){if(k!=='ArrowUp')I.jumpP=true;if($('title').hidden)e.preventDefault()}if(['ShiftLeft','ShiftRight','KeyL','KeyC'].includes(k))I.dashP=true;if(k==='KeyQ'||k==='KeyE')swapWpn();if(ATKK.includes(k))fire(keys.KeyW||keys.ArrowUp?'up':keys.KeyS||keys.ArrowDown?'down':'')});
 addEventListener('keyup',e=>{keys[e.code]=false;if(ATKK.includes(e.code))I.rel=true});
 function letGo(){for(const k in keys)keys[k]=false;touches.clear();sticks.length=0;stick=null;pend=null;I.hold=I.jumpP=I.dashP=I.atkP=I.rel=false;P.chg=0}
-addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(playing&&!open()&&!P.dead)toggleMenu();if(ac)ac.suspend()}else if(ac&&touched)ac.resume()});
+addEventListener('blur',()=>{letGo();dives.clear()});document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(playing&&!open()&&!P.dead)toggleMenu();if(ac)ac.suspend()}else if(ac&&touched)ac.resume()});
 addEventListener('contextmenu',e=>e.preventDefault());
 let W=800,H=400,S=1,rot=false,wantRot=false,dpr=1,VW=800,VH=410;
 const touches=new Map(),sticks=[];let stick=null,pend=null;
@@ -56,7 +56,8 @@ function swipe(p){if(!pend||pend.dir)return;const dx=p.x-pend.x,dy=p.y-pend.y;if
 cv.addEventListener('pointermove',e=>{const p=local(e);if(pend&&pend.id===e.pointerId)swipe(p);for(const q of sticks)if(q.id===e.pointerId)q.x=p.x});
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(pend&&pend.id===e.pointerId){if(ev==='pointerup')swipe(local(e));pend=null;I.rel=true}
  const i=sticks.findIndex(q=>q.id===e.pointerId);if(i>=0){sticks.splice(i,1);stick=sticks[sticks.length-1]||null}touches.delete(e.pointerId)});
-function readInput(){let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);if(stick)x=stick.x<arrows().mid?-1:1;I.x=x;I.jump=!!(keys.Space||keys.KeyK)||[...touches.values()].includes('jump');I.hold=!!(pend&&!pend.dir)||ATKK.some(k=>keys[k])}
+/* ein Finger, der waehrend eines Gespraechs links liegen blieb, laeuft danach weiter */
+function readInput(){if(!stick&&playing&&!talk.on&&!open())for(const[id,m]of dives)if(m.left){stick={id,x:m.h[m.h.length-1][1]};sticks.push(stick);break}let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);if(stick)x=stick.x<arrows().mid?-1:1;I.x=x;I.jump=!!(keys.Space||keys.KeyK)||[...touches.values()].includes('jump');I.hold=!!(pend&&!pend.dir)||ATKK.some(k=>keys[k])}
 /* ---------- Physik ---------- */
 function gather(){near=solids.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&s.y<P.y+620&&s.y+s.h>P.y-600);nearO=ows.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&Math.abs(s.y-P.y)<620)}
 const frei=(x,y)=>!near.some(s=>!s.off&&over({x,y,w:P.w,h:P.h},s));

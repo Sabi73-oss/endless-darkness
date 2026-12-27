@@ -6,7 +6,7 @@ const PLAETZE=7,sKey=i=>'ed-stand-'+i,sLies=i=>{const s=load(i?sKey(i):'glutscha
 const sRaum=s=>s.pro===1?'prolog':['level','level','wald','glocken','berg','kloster'][s.chap||1],sOrt=s=>{const r=sRaum(s);return r==='prolog'?'Prolog':s.ort||({level:AREAS,wald:AREAS2,glocken:AREAS3,berg:AREAS4,kloster:AREAS5}[r][s[CPK[r]]]||{level:'Moorrand',wald:'Aschewald',glocken:'Das Ufer',berg:'Der Aufstieg',kloster:'Der weiße Garten'}[r])},sKap=s=>({prolog:'Prolog',level:s.done?'Kapitel 1 geschafft':'Kapitel 1',wald:s.done2?'Kapitel 2 geschafft':'Kapitel 2',glocken:s.done3?'Kapitel 3 geschafft':'Kapitel 3',berg:s.done4?'Kapitel 4 geschafft':'Kapitel 4',kloster:s.done5?'Kapitel 5 geschafft':'Kapitel 5'})[sRaum(s)];
 const sTag=w=>{if(!w)return'';const d=new Date(w),h=new Date(),g=new Date(h-864e5),z=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return d.toDateString()===h.toDateString()?'Heute, '+z:d.toDateString()===g.toDateString()?'Gestern, '+z:d.getDate()+'.'+(d.getMonth()+1)+'., '+z};
 /* liegt etwas im laufenden Stand, das in keinem festen Platz steht? */
-const sOffen=()=>{const s=SAVE;return canContinue()&&!SIM&&s.time+(playing?time:0)-(s.ges||0)>20};
+const sOffen=()=>{const s=SIM||SAVE;return(s.cp>=0||!!s.intro||s.pro>0)&&s.time+(playing&&!SIM?time:0)-(s.ges||0)>20};
 const sSchreib=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o));return true}catch(e){return false}};
 let ohneUI=false;
 function sBild(){try{ohneUI=true;draw();const q=$('c'),c=mk(300,150),x=c.getContext('2d'),a=q.width/q.height,h=q.height*.86,w=Math.min(q.width,h*2);x.filter='brightness(1.35)';x.drawImage(q,(q.width-w)/2,q.height*.07,w,h,0,0,300,150);return c.toDataURL('image/jpeg',.7)}catch(e){return null}finally{ohneUI=false}}

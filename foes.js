@@ -90,7 +90,7 @@ function foesStep(dt){ruhT-=dt;if(P.atk>0)ruhT=3.5;const ruhe=ruheort();if(schon
   if(K.hover!==undefined){const ty=K.hover+Math.sin(e.age*1.9)*7;e.hy+=(ty-e.hy)*Math.min(1,dt*4)}
   const ox=e.x;e.x=lim(e.x+(mv+e.push)*dt,e.z0,e.z1);if(mv){e.walk+=Math.abs(e.x-ox);e.still=0}else e.still+=dt;
   if(e.par>0)e.par-=dt;if(e.k==='kraehe'&&e.st==='hit'&&over({x:P.x-6,y:P.y-8,w:P.w+12,h:P.h+8},fbox(e,2))&&parFoe(e))continue;
-  if(!P.dead&&!P.gone&&P.inv<=0&&P.dash<=0&&over({x:P.x+3,y:P.y+4,w:P.w-6,h:P.h-6},fbox(e,e.k==='crawler'?3:e.k==='kraehe'?8:7))&&!(e.k==='kraehe'&&e.st!=='hit')&&!(e.k!=='crawler'&&(e.st==='rest'||e.st==='flinch'))&&!(e.tief>.3||e.st==='auf'||e.st==='ab')&&!(e.k==='crawler'&&P.adir==='down'&&P.atk>0)&&!P.slam)hurt(1,e.x)}
+  if(!P.dead&&!P.gone&&P.inv<=0&&P.dash<=0&&over({x:P.x+3,y:P.y+4,w:P.w-6,h:P.h-6},fbox(e,e.k==='crawler'?3:e.k==='kraehe'?8:7))&&!(e.k==='kraehe'&&e.st!=='hit')&&!(e.k!=='crawler'&&(e.st==='rest'||e.st==='flinch'||e.st==='stein'||e.st==='licht'))&&!(e.tief>.3||e.st==='auf'||e.st==='ab')&&!(e.k==='crawler'&&P.adir==='down'&&P.atk>0)&&!P.slam)hurt(1,e.x)}
  tonX=null;for(const q of shots){q.l-=dt;if(q.g)q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(Math.random()<.35)parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*20,vy:-10,l:.45,m:.45,c:q.back||q.coal?'#ff9a3a':'#9b7fb0',s:3,g:-30});
   if(q.back){if(boss&&boss.st!=='dead'&&boss.st!=='sleep'&&over({x:q.x-9,y:q.y-9,w:18,h:18},bossBox())){q.l=0;hitBoss(boss.kind?3:4,q.x-q.vx,'')}for(const e of foes)if(e.st!=='die'&&over({x:q.x-9,y:q.y-9,w:18,h:18},fbox(e,-4))){q.l=0;hitFoe(e,2,q.x-q.vx,'side')}}
   else if(P.dash<=0&&over({x:P.x+2,y:P.y+2,w:P.w-4,h:P.h-4},{x:q.x-8,y:q.y-8,w:16,h:16})&&P.inv<=0){q.l=0;hurt(1,q.x)}
