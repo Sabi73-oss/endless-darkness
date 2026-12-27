@@ -5,7 +5,7 @@ const DEF={run:330,jumpH:112,apex:.36,fall:1.6,dbl:88,dashV:980,dashT:.22,slide:
 const NAMES={run:['Lauftempo',220,460,10],jumpH:['Sprunghöhe',80,150,2],fall:['Falltempo',1,2.4,.05],dashV:['Dash Tempo',500,1100,20],recharge:['Dash Aufladezeit',.5,2.2,.05]};
 let C={...DEF};const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 Object.assign(C,load('glut5-cfg',{}));
-let OPT={light:100,shake:60,calm:false,vib:true,music:70,fps:false,voice:true};Object.assign(OPT,load('glut-opt5',{}));
+let OPT={light:100,shake:60,calm:false,vib:true,music:70,fps:false,voice:true,kg:100,ks:85,kp:{}};Object.assign(OPT,load('glut-opt5',{}));if(!OPT.kp||typeof OPT.kp!=='object')OPT.kp={};
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(x,y,w,h)=>({x,y,w,h}),over=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 /* ---------- Rueckmeldung ---------- */
 let trauma=0,shT=0,stop=0,stopRest=0,edge={l:0,at:-9},touched=false,canBuzz=true;
@@ -32,11 +32,16 @@ addEventListener('blur',()=>{letGo();dives.clear()});document.addEventListener('
 addEventListener('contextmenu',e=>e.preventDefault());
 let W=800,H=400,S=1,rot=false,wantRot=false,dpr=1,VW=800,VH=410;
 const touches=new Map(),sticks=[];let stick=null,pend=null;
-const arrows=()=>({l:{x:62,y:H-70},r:{x:174,y:H-70},mid:118});
+/* Abstand zu Kamera, Rundung und Gestenleiste, soweit das Handy ihn meldet */
+const SA={l:0,r:0,b:0};let saEl=null;function rand(){if(!saEl){saEl=document.createElement('div');saEl.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(saEl)}const q=getComputedStyle(saEl),v=k=>Math.min(56,parseFloat(q['padding'+k])||0),t=v('Top'),r=v('Right'),b=v('Bottom'),l=v('Left');Object.assign(SA,rot?{l:t,r:b,b:l}:{l,r,b})}
+/* Lage der Knoepfe: Abstaende von der Ecke, wachsen mit der eingestellten Groesse mit */
+const kMass=()=>Math.min(1,H/380)*lim(OPT.kg,70,130)/100;
+function arrows(){const s=kMass(),q=OPT.kp.lr||[118,70],m=lim(SA.l+q[0]*s,SA.l+108*s,Math.max(SA.l+108*s,W*.44-106*s)),y=lim(H-SA.b*.5-q[1]*s,54+48*s,H-50*s);return{l:{x:m-56*s,y},r:{x:m+56*s,y},mid:m,s}}
 function local(e){return rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
-let liftB=0,liftT=-1e9;function btns(){const n=performance.now();if(n-liftT>700){liftT=n;const f=document.querySelector('iframe');liftB=f&&f.offsetHeight>0&&!rot?54:0}const u=Math.min(1,H/380),H0=H;return btnsAt(u,H0-liftB)}
-function btnsAt(u,H){return{...(habe().length>1&&!BARE?{wpn:{x:W-176*u,y:H-139*u,r:27*u}}:{}),jump:{x:W-72*u,y:H-78*u,r:48*u},dash:{x:W-178*u,y:H-52*u,r:37*u},atk:{x:W-84*u,y:H-190*u,r:43*u}}}
-const pauseR=()=>R(W-58,8,48,44),hit=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+let liftB=0,liftT=-1e9;function btns(){const n=performance.now();if(n-liftT>700){liftT=n;const f=document.querySelector('iframe');liftB=f&&f.offsetHeight>0&&!rot?54:0}return btnsAt(H-liftB-SA.b*.5,habe().length>1&&!BARE)}
+const KNOPF={wpn:[180,140,27],jump:[72,78,48],dash:[178,52,37],atk:[84,190,43]};
+function btnsAt(H1,mitW){const s=kMass(),o={};for(const k in KNOPF){if(k==='wpn'&&!mitW)continue;const[a,b]=OPT.kp[k]||KNOPF[k],r=KNOPF[k][2]*s;o[k]={x:lim(W-SA.r-a*s,W*.47+r,W-r-2),y:lim(H1-b*s,56+r,H1-r-2),r}}return o}
+const pauseR=()=>R(W-58-SA.r,8,48,44),druck={},hit=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 const dives=new Map();
 function dive(e){const m=dives.get(e.pointerId);if(!m)return;const p=local(e),t=performance.now();m.h.push([t,p.x,p.y]);while(m.h.length>1&&t-m.h[0][0]>300)m.h.shift();
  if(P.ground){m.done=false;return}if(m.done||!playing||P.slam)return;
@@ -48,8 +53,8 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const p=local(
  if(hit(p,pauseR())){toggleMenu();return}
  if(talk.on){talkNext();return}
  if(p.x<W*.45){stick={id:e.pointerId,x:p.x};sticks.push(stick);return}
- let bk=null,bd=1e9;for(const[k,b]of Object.entries(btns())){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(d<bd){bd=d;bk=k}}
- if(bd<46){touches.set(e.pointerId,bk);if(bk==='jump')I.jumpP=true;if(bk==='dash')I.dashP=true;if(bk==='wpn')swapWpn();if(bk==='atk'){pend={id:e.pointerId,x:p.x,y:p.y,t:performance.now(),dir:''};fire('')}}});
+ let bk=null,bd=1e9;for(const[k,b]of Object.entries(btns())){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(k==='wpn'?d<=3&&d<bd:d<bd){bd=d;bk=k}}
+ if(bd<46){touches.set(e.pointerId,bk);druck[bk]=performance.now();if(bk==='jump')I.jumpP=true;if(bk==='dash')I.dashP=true;if(bk==='wpn')swapWpn();if(bk==='atk'){pend={id:e.pointerId,x:p.x,y:p.y,t:performance.now(),dir:''};fire('')}}});
 /* Der Schlag startet beim Beruehren, ein Wisch lenkt ihn um. Halten laedt den Glutwirbel, wenn man ihn gefunden hat. */
 function fire(dir,cancel){I.atkP=true;I.atkDir=dir;I.atkCancel=!!cancel}
 function swipe(p){if(!pend||pend.dir)return;const dx=p.x-pend.x,dy=p.y-pend.y;if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*.7&&performance.now()-pend.t<450){pend.dir=dy<0?'up':'down';fire(pend.dir,true)}}
@@ -57,7 +62,7 @@ cv.addEventListener('pointermove',e=>{const p=local(e);if(pend&&pend.id===e.poin
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(pend&&pend.id===e.pointerId){if(ev==='pointerup')swipe(local(e));pend=null;I.rel=true}
  const i=sticks.findIndex(q=>q.id===e.pointerId);if(i>=0){sticks.splice(i,1);stick=sticks[sticks.length-1]||null}touches.delete(e.pointerId)});
 /* ein Finger, der waehrend eines Gespraechs links liegen blieb, laeuft danach weiter */
-function readInput(){if(!stick&&playing&&!talk.on&&!open())for(const[id,m]of dives)if(m.left){stick={id,x:m.h[m.h.length-1][1]};sticks.push(stick);break}let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);if(stick)x=stick.x<arrows().mid?-1:1;I.x=x;I.jump=!!(keys.Space||keys.KeyK)||[...touches.values()].includes('jump');I.hold=!!(pend&&!pend.dir)||ATKK.some(k=>keys[k])}
+function readInput(){if(!stick&&playing&&!talk.on&&!open())for(const[id,m]of dives)if(m.left){stick={id,x:m.h[m.h.length-1][1]};sticks.push(stick);break}let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);if(stick){const d=stick.x-arrows().mid;if(!stick.d||Math.abs(d)>9)stick.d=d<0?-1:1;x=stick.d}I.x=x;I.jump=!!(keys.Space||keys.KeyK)||[...touches.values()].includes('jump');I.hold=!!(pend&&!pend.dir)||ATKK.some(k=>keys[k])}
 /* ---------- Physik ---------- */
 function gather(){near=solids.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&s.y<P.y+620&&s.y+s.h>P.y-600);nearO=ows.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&Math.abs(s.y-P.y)<620)}
 const frei=(x,y)=>!near.some(s=>!s.off&&over({x,y,w:P.w,h:P.h},s));

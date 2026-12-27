@@ -5,6 +5,8 @@ const UI={c:new Map(),K:3,
  /* unruhiger Kreis wie mit dem Messer geschnitten */
  blob(x,r,seed,j=.02,n=30){const q=this.rnd(seed),p=[];for(let i=0;i<n;i++){const a=i/n*6.283,k=r*(1+(q()-.5)*j*2);p.push([Math.cos(a)*k,Math.sin(a)*k])}x.beginPath();x.moveTo(...p[0]);for(let i=1;i<=n;i++)x.lineTo(...p[i%n]);x.closePath()},
  icon(x,k,col,ink){x.lineJoin='round';x.lineCap='round';const P2=p=>{const s=new Path2D(p);x.strokeStyle=ink;x.lineWidth=5;x.stroke(s);x.fillStyle=col;x.fill(s)};
+  /* Waffenknopf: die Waffe in der Hand, darum zwei Pfeile fuer den Wechsel */
+  if(k.length>4&&k.endsWith('T')){x.save();x.scale(.94,.94);this.icon(x,k.slice(0,-1)+'W',col,ink);x.restore();for(let i=0;i<2;i++){x.save();x.rotate(i*Math.PI);for(const[c,w]of[[ink,8],[col,3.6]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(0,0,35,-2.55,-1.8);x.stroke()}x.translate(35*Math.cos(-1.7),35*Math.sin(-1.7));x.rotate(-.12);P2('M-4 -7 L8 0 L-4 7Z');x.restore()}return}
   if(k==='left'||k==='right'){x.save();if(k==='left')x.scale(-1,1);P2('M-13 -19 L16 -1 L-12 20 Q-3 8 -4 0 Q-4 -9 -13 -19Z');x.restore()}
   else if(k==='jump'){P2('M0 -24 L20 1 Q9 -5 0 -5 Q-9 -5 -20 1Z');P2('M0 1 L15 19 Q7 14 0 14 Q-7 14 -15 19Z')}
   else if(k==='dash')P2('M24 -3 Q8 -20 -20 -16 Q-6 -11 -2 -7 Q-16 -9 -27 -2 Q-12 -2 -5 3 Q-15 4 -21 13 Q8 17 24 -3Z');
@@ -59,7 +61,7 @@ function settings(){const from=$('title').hidden;panel.innerHTML='';const hd=el(
  const row=(p,n,v,a,z,s,f)=>{const d=el('label','row',null,p),t=el('span','',n,d),o=el('b','',v,t),i=el('input','',null,d);i.type='range';i.min=a;i.max=z;i.step=s;i.value=v;i.setAttribute('aria-label',n);const c=()=>i.style.setProperty('--p',(i.value-a)/(z-a)*100+'%');c();i.oninput=e=>{const w=e.target.value;o.textContent=w;c();f(+w)}};
  const tog=(p,n,get,set)=>{const q=btn(p,'',()=>{set(!get());q.setAttribute('aria-pressed',get())});q.className='tog';el('span','',n,q);el('i','',null,q);q.setAttribute('aria-pressed',get())},opt=k=>[()=>OPT[k],v=>{OPT[k]=v;store('glut-opt5',OPT)}];
  tog(A,'Ton',()=>!mute,v=>setMute(!v));tog(A,'Stimme',()=>OPT.voice,v=>{OPT.voice=v;if(!v)voxStop();store('glut-opt5',OPT)});row(A,'Musik',OPT.music,0,100,5,v=>{OPT.music=v;store('glut-opt5',OPT);if(mus)mus.gain.value=v/100*.8});row(A,'Helligkeit',OPT.light,60,150,5,v=>{OPT.light=v;dirty=true;store('glut-opt5',OPT)});row(A,'Bildwackeln',OPT.shake,0,100,5,v=>{OPT.shake=v;store('glut-opt5',OPT)});tog(A,'Weniger Blitzen',...opt('calm'));tog(A,'Bilder pro Sekunde zeigen',...opt('fps'));
- tog(B,'Vibration',...opt('vib'));for(const[k,[n,a,z,s]]of Object.entries(NAMES))row(B,n,C[k],a,z,s,v=>{C[k]=v;store('glut5-cfg',C)});btn(B,'Bewegung zurücksetzen',()=>{C={...DEF};store('glut5-cfg',C);const y=panel.scrollTop;settings();panel.scrollTop=y}).className='wood small';panel.hidden=false;panel.scrollTop=0}
+ tog(B,'Vibration',...opt('vib'));btn(B,'Knöpfe anpassen',ordnen).className='wood small';for(const[k,[n,a,z,s]]of Object.entries(NAMES))row(B,n,C[k],a,z,s,v=>{C[k]=v;store('glut5-cfg',C)});btn(B,'Bewegung zurücksetzen',()=>{C={...DEF};store('glut5-cfg',C);const y=panel.scrollTop;settings();panel.scrollTop=y}).className='wood small';panel.hidden=false;panel.scrollTop=0}
 function showEnd(){dirty=true;const lvl=STORY(),k2=ROOM==='wald';if(lvl){SAVE.time+=time;time=0;saveNow()}playing=false;const m=$('menu');m.innerHTML='';m.className='scr mid';el('h2','big',lvl?'Das Mondkloster':'Geschafft',m);el('p','sub',lvl?`Kapitel 5 geschafft. Zeit ${fmt(SAVE.time)}, ${SAVE.deaths} ${SAVE.deaths===1?'Tod':'Tode'}. Fortsetzung folgt.`:`Zeit ${fmt(time)}`,m);if(lvl)flameRow(m);const b=el('div','btns',null,m);btn(b,'Zum Titel',()=>{ended=0;toTitle()}).className='wood';if(!lvl)btn(b,'Noch einmal',()=>{ended=0;start(ROOM)}).className='wood';m.hidden=false}
 
 /* ---------- Waffen: Rang und Fundkarte ---------- */
@@ -73,6 +75,22 @@ function fundDraw(){const f=fund;if(!f||talk.on)return;const t=f.t,a=lim(Math.mi
  const letzter=(p,r)=>[...p.querySelectorAll('button')].filter(b=>r.test(b.textContent.trim())).pop();
  addEventListener('pointerdown',rein,true);
  addEventListener('popstate',()=>{da=false;let q=null;
+  if($('ordnen')){q=letzter($('ordnen'),/^Fertig$/);q.click();rein();return}
   if(!panel.hidden){q=letzter(panel,/^(Fertig|Zurück|Abbrechen)$/);if(q)q.click();else toggleMenu();rein();return}
   if(!$('title').hidden){q=letzter($('tb'),/^(Zurück|Abbrechen)$/);if(q){q.click();rein()}return}
   toggleMenu();rein()})})();
+/* ---------- Knoepfe anpassen: ziehen, Groesse, Deckkraft ---------- */
+function ordnen(){const o=el('div','',null,app);o.id='ordnen';const box=el('div','kbox',null,o),sp=()=>store('glut-opt5',OPT),T={};
+ const regl=(n,k,a,z)=>{const d=el('label','row',null,box),t=el('span','',n,d),w=el('b','',OPT[k]+' %',t),i=el('input','',null,d);i.type='range';i.min=a;i.max=z;i.step=5;i.value=OPT[k];i.setAttribute('aria-label',n);const c=()=>{i.style.setProperty('--p',(i.value-a)/(z-a)*100+'%');w.textContent=i.value+' %'};c();i.oninput=()=>{OPT[k]=+i.value;c();lage();sp()};return()=>{i.value=OPT[k];c()}};
+ const r1=regl('Größe','kg',70,130),r2=regl('Deckkraft','ks',30,100),b=el('div','btns',null,box);
+ const zu=()=>{removeEventListener('resize',lage);sp();dirty=true;o.remove()};
+ btn(b,'Zurücksetzen',()=>{OPT.kg=100;OPT.ks=85;OPT.kp={};r1();r2();lage();sp()}).className='wood small';btn(b,'Fertig',zu).className='wood small';
+ const alle=()=>{const a=arrows(),q=btnsAt(H-SA.b*.5,true);return{left:{...a.l,r:48*a.s},right:{...a.r,r:48*a.s},...q}};
+ function lage(){const A=alle();for(const k in A){let c=T[k];const{x,y,r}=A[k],z=(48+8)*2*r/48;if(!c){c=T[k]=el('canvas','kn',null,o);const m=UI.medal(k==='wpn'?SAVE.cur+'T':k);c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);zieh(c,k)}Object.assign(c.style,{left:x-z/2+'px',top:y-z/2+'px',width:z+'px',height:z+'px',opacity:OPT.ks/100})}}
+ function zieh(c,k){const lr=k==='left'||k==='right',key=lr?'lr':k;let g0=null;
+  c.onpointerdown=e=>{e.preventDefault();const p=local(e),A=alle()[k];g0={dx:A.x-p.x,dy:A.y-p.y,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add('zieht')};
+  c.onpointermove=e=>{if(!g0||g0.id!==e.pointerId)return;const p=local(e),s=kMass(),x=p.x+g0.dx,y=p.y+g0.dy,vor=OPT.kp[key],hb=H-SA.b*.5;
+   const setz=(x,y)=>{OPT.kp[key]=lr?[(x+(k==='left'?56:-56)*s-SA.l)/s,(hb-y)/s]:[(W-SA.r-x)/s,(hb-y)/s];const A=alle(),me=A[k];/* gemerkt wird, was wirklich auf dem Schirm landet */if(lr)OPT.kp.lr=[(arrows().mid-SA.l)/s,(hb-me.y)/s];else OPT.kp[key]=[(W-SA.r-me.x)/s,(hb-me.y)/s];return lr||!Object.entries(A).some(([n,q])=>n!==k&&Math.hypot(q.x-me.x,q.y-me.y)<q.r+me.r+3*s)};
+   if(!setz(x,y)){if(vor)OPT.kp[key]=vor;else delete OPT.kp[key]}lage()};
+  c.onpointerup=c.onpointercancel=()=>{g0=null;c.classList.remove('zieht');sp()}}
+ addEventListener('resize',lage);lage()}

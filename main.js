@@ -3,7 +3,7 @@
 let zoom=1,dirty=true,maxDpr=2;
 /* Ruckelt das Handy, wird die Aufloesung einmal leise gesenkt */
 let slowT=0;function watch(ms){if(ms>200)return;slowT=ms>25?slowT+ms:Math.max(0,slowT-ms*2);if(slowT>2200&&maxDpr>1){slowT=0;maxDpr=maxDpr>1.5?1.5:maxDpr>1.25?1.25:1;dpr=Math.min(maxDpr,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr}}
-function size(){dpr=Math.min(maxDpr,devicePixelRatio||1);app.classList.toggle('rot',wantRot&&innerHeight>innerWidth);dirty=true;rot=wantRot&&innerHeight>innerWidth;W=rot?innerHeight:innerWidth;H=rot?innerWidth:innerHeight;app.style.width=W+'px';app.style.height=H+'px';app.style.transform=rot?`translate(${innerWidth}px,0) rotate(90deg)`:'none';cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';sticks.length=0;stick=null;touches.clear();view()}
+function size(){dpr=Math.min(maxDpr,devicePixelRatio||1);app.classList.toggle('rot',wantRot&&innerHeight>innerWidth);dirty=true;rot=wantRot&&innerHeight>innerWidth;W=rot?innerHeight:innerWidth;H=rot?innerWidth:innerHeight;app.style.width=W+'px';app.style.height=H+'px';app.style.transform=rot?`translate(${innerWidth}px,0) rotate(90deg)`:'none';cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';sticks.length=0;stick=null;touches.clear();rand();view()}
 function view(){VH=448*zoom;VW=VH*W/H;if(VW<760*zoom){VW=760*zoom;VH=VW*H/W}S=W/VW}
 addEventListener('resize',size);
 /* Wie tief geht es an der Stelle x unter der Figur hinunter? */
@@ -16,7 +16,7 @@ function camera(dt){const k=r=>1-Math.exp(-r*dt),x=ix(),y=iy(),riese=boss&&boss.
  let tx=x+11+look,ty=camY;if(fight){tx=lim((x+boss.x)/2,boss.A.x0+VW/2-120,boss.A.x1-VW/2+120);ty=boss.y-(riese?112:boss.kind?84:108)}else{/* an Kanten und im Fall nach unten schauen */
   let want=0;if(P.ground&&!P.dead){const d=P.face||1,q=x+11,h=Math.max(dropAt(q+d*46),dropAt(q+d*92),Math.abs(P.vx)<60?dropAt(q-d*34):0);if(h>70){edgeT+=dt;if(edgeT>.1)want=lim(h*.5,40,132)}else edgeT=0}else if(!P.wall){want=P.vy>120?Math.min(150,70+P.vy*.12):lookD}else want=dropAt(x+11)>140?64:0;
   if(LV.haken&&SAVE.kette&&(!P.ground||P.homing)&&dummies.some(d=>d.hook&&Math.abs(d.x-x)<330&&d.y<y+30&&y-d.y<330))want=-118;lookD+=(want-lookD)*k(want>lookD?4.2:want<-50?3.6:2.4);ty+=40+lookD}if(ROOM==='arena')tx=lim(tx,LV.x0+VW/2-120,LV.x1+120-VW/2);
- {const u=ROOM==='prolog'?0:lim((3780-x)/200,0,1);if(u>0){const lo=-190+VH*.58+2,hi=640-VH*.4;ty+=(lim(ty,lo,hi)-ty)*u}}if(LV.turm&&x>LV.turm.x0+4&&x<LV.turm.x1-4&&y>LV.turm.top+30&&y<LV.turm.y+20){const a=LV.turm.x0-90+VW/2,b=LV.turm.x1+90-VW/2;tx=a>b?(a+b)/2:lim(tx,a,b)}if(LV.mond&&x>9060&&x<9985&&y>-2230){const a=8890+VW/2,b=10112-VW/2;tx=a>b?9500:lim(tx,a,b)}cam.x+=(tx-cam.x)*k(fight?3:7.5);cam.y+=(ty-cam.y)*k(P.vy>500?11:4.6);if(!fight&&Math.abs(cam.x-x)>VW*.36)cam.x=x+Math.sign(cam.x-x)*VW*.36;
+ {/* nur Kapitel 1 */const u=ROOM==='level'?lim((3780-x)/200,0,1):0;if(u>0){const lo=-190+VH*.58+2,hi=640-VH*.4;ty+=(lim(ty,lo,hi)-ty)*u}}if(LV.turm&&x>LV.turm.x0+4&&x<LV.turm.x1-4&&y>LV.turm.top+30&&y<LV.turm.y+20){const a=LV.turm.x0-90+VW/2,b=LV.turm.x1+90-VW/2;tx=a>b?(a+b)/2:lim(tx,a,b)}if(LV.mond&&x>9060&&x<9985&&y>-2230){const a=8890+VW/2,b=10112-VW/2;tx=a>b?9500:lim(tx,a,b)}cam.x+=(tx-cam.x)*k(fight?3:7.5);cam.y+=(ty-cam.y)*k(P.vy>500?11:4.6);if(!fight&&Math.abs(cam.x-x)>VW*.36)cam.x=x+Math.sign(cam.x-x)*VW*.36;
  const a=LV.x0+VW/2-70,b=LV.x1-VW/2+(LV.rr??70);cam.x=a>b?(a+b)/2:lim(cam.x,a,b)}
 /* ---------- Anzeige ---------- */
 const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
@@ -26,8 +26,8 @@ let fade=1,hpShow=5;
 function ui(t){
  const e=edge.l;if(e>0){if(!ART.rv){const c=ART.rv=mk(128,64),x=c.getContext('2d'),q=x.createRadialGradient(64,32,25,64,32,80);q.addColorStop(0,'rgba(120,16,10,0)');q.addColorStop(1,'rgba(120,16,10,1)');x.fillStyle=q;x.fillRect(0,0,128,64)}g.globalAlpha=OPT.calm?.2:.55*e/.5;g.drawImage(ART.rv,0,0,W,H);g.globalAlpha=1}
  /* Leben: Kohlen, darunter gesammelte Glut */
- for(let i=0;i<P.max;i++){const on=i<P.hp,b=on&&P.hp===1?Math.sin(t*7)*2:0;propUI('coal',26+i*27,25,33+b,on?1:.2)}
- if(embers||P.hp<P.max)for(let i=0;i<5;i++){g.fillStyle=i<embers?'#ffb75a':'rgba(255,220,190,.2)';g.beginPath();g.arc(20+i*11,49,3.2,0,7);g.fill()}
+ for(let i=0;i<P.max;i++){const on=i<P.hp,b=on&&P.hp===1?Math.sin(t*7)*2:0;propUI('coal',26+SA.l+i*27,25,33+b,on?1:.2)}
+ if(embers||P.hp<P.max)for(let i=0;i<5;i++){g.fillStyle=i<embers?'#ffb75a':'rgba(255,220,190,.2)';g.beginPath();g.arc(20+SA.l+i*11,49,3.2,0,7);g.fill()}
  if(OPT.fps){g.font='13px Georgia,serif';g.textAlign='center';g.fillStyle='#e6d5c4';g.fillText(fpsV+' Bilder/s · '+(g.isGL?'Grafikchip':'einfach')+' · '+dpr.toFixed(2).replace('.',','),W/2,20)}
  if(ROOM==='arena'){g.font='15px Georgia,serif';g.textAlign='left';g.fillStyle='#e6d5c4';g.fillText('Runde '+Math.max(1,arenaWave),14,72)}
  if(H>W){g.fillStyle='rgba(20,12,22,.94)';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#ffe4c0';g.font='400 28px Fell,Georgia,serif';g.fillText('Dreh dein Handy quer',W/2,H/2-10);g.font='15px Georgia,serif';g.fillText('Dreht es nicht? Dann hier tippen.',W/2,H/2+20);return}
@@ -36,8 +36,8 @@ function ui(t){
  fundDraw();/* Pause */{const q=pauseR();UI.btn('pause',q.x+24,q.y+20,20,0)}
  if(VOICED())voiceDraw();
  /* Tasten */
- if(!talk.on&&!P.dead&&!ended){const a=arrows(),dir=stick?(stick.x<a.mid?-1:1):0,held=[...touches.values()];g.globalAlpha=.92;UI.btn('left',a.l.x,a.l.y,48,dir<0);UI.btn('right',a.r.x,a.r.y,48,dir>0);
-  for(const[k,b]of Object.entries(btns())){if(k==='dash'&&BARE)continue;if(k==='wpn'){UI.btn({sichel:'sichelW',kette:'ketteW',hammer:'hammerW'}[(L=>L[(L.indexOf(SAVE.cur)+1)%L.length])(habe())],b.x,b.y,b.r,wpnT>0||LV.wT>0&&Math.sin(t*6)>0);continue}const on=held.includes(k),say_=k==='atk'&&canTalk;if(say_)UI.btn(canTalk.t==='npc'?'Reden':canTalk.t==='altar'?'Nehmen':canTalk.t==='rune'?'Lesen':'Weiter',b.x,b.y,b.r,1);else if(k==='dash'&&!P.hasDash&&!P.target)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.charge));else if(k==='atk'&&SAVE.skill&&P.chg>.12)UI.btn(ham()?'hammerW':kette()?'ketteW':k,b.x,b.y,b.r,0,Math.min(.99,P.chg/.62));else UI.btn(k==='atk'&&ham()?'hammerW':kette()?'ketteW':k,b.x,b.y,b.r,on||k==='dash'&&(P.target||LV.gotT>0&&Math.sin(t*6)>0)||k==='atk'&&P.chg>=.62)}g.globalAlpha=1}
+ if(!talk.on&&!P.dead&&!ended){const a=arrows(),dir=stick?stick.d||0:0,held=[...touches.values()],nz=performance.now(),ks=lim(OPT.ks,20,100)/100,gr=48*a.s;g.globalAlpha=dir<0?1:ks;UI.btn('left',a.l.x,a.l.y,gr*(dir<0?.95:1),dir<0);g.globalAlpha=dir>0?1:ks;UI.btn('right',a.r.x,a.r.y,gr*(dir>0?.95:1),dir>0);
+  for(const[k,b]of Object.entries(btns())){if(k==='dash'&&BARE)continue;const ged=held.includes(k)||nz-(druck[k]||-1e9)<110;g.globalAlpha=ged?1:ks;if(ged)b.r*=.95;if(k==='wpn'){UI.btn(SAVE.cur+'T',b.x,b.y,b.r,wpnT>0||LV.wT>0&&Math.sin(t*6)>0);continue}const on=ged,say_=k==='atk'&&canTalk;if(say_)g.globalAlpha=1;if(say_)UI.btn(canTalk.t==='npc'?'Reden':canTalk.t==='altar'?'Nehmen':canTalk.t==='rune'?'Lesen':'Weiter',b.x,b.y,b.r,1);else if(k==='dash'&&!P.hasDash&&!P.target)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.charge));else if(k==='atk'&&SAVE.skill&&P.chg>.12)UI.btn(k,b.x,b.y,b.r,0,Math.min(.99,P.chg/.62));else UI.btn(k,b.x,b.y,b.r,on||k==='dash'&&(P.target||LV.gotT>0&&Math.sin(t*6)>0)||k==='atk'&&P.chg>=.62)}g.globalAlpha=1}
  /* Gespraech */
  /* was auf dem Stein steht, als alter Holzstich */
  if(talk.on&&talk.pic&&IMG[talk.pic]){const im=IMG[talk.pic],k=ease(lim((talk.i?1:0)+talk.t/.9,0,1)),z=1+Math.min(12,talk.i*3+talk.t)*.006,hh=Math.min(H*.58,(W-60)*im.height/im.width)*z,ww=hh*im.width/im.height;g.globalAlpha=.86*k;g.fillStyle='#050908';g.fillRect(0,0,W,H);g.globalAlpha=k;g.globalCompositeOperation='lighter';g.drawImage(im,W/2-ww/2,(H-132)*.5-hh/2+6,ww,hh);g.globalCompositeOperation='source-over';g.globalAlpha=1}
