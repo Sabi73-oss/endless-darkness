@@ -94,7 +94,7 @@ function falterKI(e,dt,px,py){const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?1:
  const L=LV.mond&&LV.blk.k>.5&&!LV.innen(e.x,e.y-e.hy);
  if(L&&e.st!=='die'&&e.st!=='rise'&&e.st!=='hit'){e.st='licht';e.t=.5}
  switch(e.st){
- case'licht':auf(e.y-(cam.y-VH*.42),150);if(Math.random()<.2)parts.push({x:e.x,y:e.y-e.hy,vx:0,vy:20,l:.7,m:.7,c:'#d8d4c4',s:1.6,g:20});if(!L&&e.t<=0){e.st='walk';e.cd=.8+Math.random()*.8}return-26+Math.sin(e.age*3+e.ph)*40;
+ case'licht':auf(lim(e.y-(cam.y-VH*.42),190,900),150);if(Math.random()<.2)parts.push({x:e.x,y:e.y-e.hy,vx:0,vy:20,l:.7,m:.7,c:'#d8d4c4',s:1.6,g:20});if(!L&&e.t<=0){e.st='walk';e.cd=.8+Math.random()*.8}return-26+Math.sin(e.age*3+e.ph)*40;
  case'idle':case'sleep':auf(e.b+Math.sin(e.age*1.6+e.ph)*16,60);if(see){e.st='alert';e.t=.35;e.awake=true;VOICE.falter()}return Math.sin(e.age*.9+e.ph)*34;
  case'alert':if(e.t<=0){e.st='walk';e.cd=.5+Math.random()*.7}return 0;
  case'flinch':if(e.t<=0)e.st='walk';return 0;
