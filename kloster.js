@@ -41,7 +41,7 @@ function blickStep(dt){const b=LV.blk,oben=P.x>10040&&P.x<11740&&P.y<-2250,wut=P
  if(!P.dead){if(wut&&!b.mu){b.mu=1;musicMode('boss')}if(b.mu===1&&P.x>15330&&P.ground){b.mu=2;musicMode('sieg')}}
  if(!b.an){if(P.x>430&&!P.dead)b.an=1,b.t=BLT[0]-1.4;else return}
  if(oben||P.dead){b.k=Math.max(0,b.k-dt*2);b.p=0;b.t=0;return}
- b.t+=dt;if(b.t>=BLT[b.p]){b.t=0;b.p=(b.p+1)%4;if(b.p===1)ton('mondauf',.42);if(b.p===3)ton('mondzu',.3)}
+ b.t+=dt;if(b.t>=BLT[b.p]){b.t=0;b.p=(b.p+1)%4;if(b.p===1){b.nr=(b.nr||0)+1;ton('mondauf',b.nr<4?.42:.26)};if(b.p===3)ton('mondzu',.3)}
  const u=b.t/BLT[b.p];b.k=b.p===0?0:b.p===1?ease(u)*.5:b.p===2?Math.min(1,.5+b.t*4):1-ease(u)}
 /* Der Strahl im Turm schwenkt von Wand zu Wand, auf deiner Hoehe immer gleich breit */
 const TQ={x:9500,y:-2770};const turmA=(y,t)=>{const d=Math.max(180,y-TQ.y);return{x:TQ.x+455*Math.sin(t*6.283/5.2)*1,d}};
@@ -58,7 +58,7 @@ function strahlStep(dt){const b=LV.blk;LV.strahl=[];b.hot=0;const px=P.x+11,py=P
 function blumenStep(dt){const b=LV.blk;for(const o of ows)if(o.bl){const q=o.bl;let z;if(q.s){q.a-=dt;z=q.a>.35?1:0}else z=b.p===1&&b.t>.45||b.p===2||b.p===3&&b.t<.2?1:0;const v=q.k;q.k=lim(q.k+(z?dt*5:-dt*3.4),0,1);const off=q.k<.45;if(off!==!!o.off){o.off=off;if(!off&&!q.s&&Math.abs(o.x-P.x)<600)ton('blume',.22,.9+Math.random()*.25,0,o.x)}}}
 /* ---------- Was das Licht mit dir macht ---------- */
 function lichtStep(dt){const b=LV.blk,px=P.x+11,py=P.y+16,drin=LV.innen(px,py);P.sch=P.sch||0;const aussen=!drin&&b.k>.86&&b.p===2&&!(P.x>10040&&P.x<11740&&P.y<-2250);
- P.lit=aussen&&!imSchatten(px,py)||!!b.hot;if(P.lit&&!P.dead&&!P.gone&&!frozen&&!(schonT>0)){P.sch+=dt/(b.hot?.42:b.wut>.5?2.1:1.45);if(Math.random()<.5)parts.push({x:px+(Math.random()-.5)*20,y:P.y+Math.random()*34,vx:20+Math.random()*50,vy:-20-Math.random()*50,l:.5,m:.5,c:Math.random()<.5?'#e8f0e4':'#a9b8b4',s:2,g:-30});if(P.sch>=1){P.sch=.3;if(hurt(1,px-40))ton('versteint',.4)}}else P.sch=Math.max(0,P.sch-dt*1.3)}
+ P.lit=aussen&&!imSchatten(px,py)||!!b.hot;if(P.lit&&!P.dead&&!P.gone&&!frozen&&!(schonT>0)){if(P.sch<=0||P.zT<time){P.zT=time+.7;ton('docht',.2+.2*P.sch,1.5)}P.sch+=dt/(b.hot?.42:b.wut>.5?2.1:1.45);if(Math.random()<.5)parts.push({x:px+(Math.random()-.5)*20,y:P.y+Math.random()*34,vx:20+Math.random()*50,vy:-20-Math.random()*50,l:.5,m:.5,c:Math.random()<.5?'#e8f0e4':'#a9b8b4',s:2,g:-30});if(P.sch>=1){P.sch=.3;if(hurt(1,px-40))ton('versteint',.4)}}else P.sch=Math.max(0,P.sch-dt*1.3)}
 function klosterReset(){if(!LV.mond)return;const b=LV.blk;b.p=0;b.t=0;b.k=0;b.hot=0;b.mu=0;b.wut=0;P.sch=0;LV.torT=0;for(const o of ows)if(o.bl){o.bl.a=0;o.bl.k=0;o.off=true}for(let i=ows.length;i--;)if(ows[i].k==='stein')ows.splice(i,1)}
 function klosterTargets(){const o=[];for(const e of LV.ents){if(Math.abs(e.x-P.x)>260)continue;if(e.t==='spiegel')o.push({x:e.x-22,y:e.y-92,w:44,h:74,o:e,hit(){if(!(e.cd>0)){e.cd=.4;e.z=(e.z+1)%e.n;e.dreh=1;ton('spiegel',.4,1+e.z*.08,0,e.x);addTrauma(.1);buzz(10)}return'soft'}})}return o}
 function klosterStep(dt){if(!LV.mond)return;blickStep(dt);strahlStep(dt);blumenStep(dt);lichtStep(dt);
