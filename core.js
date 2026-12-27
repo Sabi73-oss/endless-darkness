@@ -23,11 +23,11 @@ let ROOM='level',time=0,deaths=0,parts=[],ghosts=[],cuts=[],frozen=false;
 const scarf=Array.from({length:16},()=>({x:80,y:370,px:80,py:370}));
 function place(x,y){Object.assign(P,{x,y,man:null,sw:null,vault:0,atkAge:9,mom:0,skid:0,dg:0,lean:0,vx:0,vy:0,dash:0,hasDash:true,charge:1,hasDbl:true,dead:0,lock:0,atk:0,atkCd:0,buf:0,jumping:false,spin:0,fly:false,dbuf:0,target:null,homing:null,ox:x,oy:y,wall:0,wcoy:0,coy:0,slam:false,stuck:0,chg:0,combo:0,comboT:0,gone:0,q:'',hatk:'',moved:false,warm:0,land:0,on:null});P.safe={x,y};nearT=0;scarf.forEach((s,i)=>{s.x=s.px=x-i*4*P.face;s.y=s.py=y+i})}
 /* ---------- Eingabe ---------- */
-const I={atkDir:'',atkCancel:false,x:0,jump:false,jumpP:false,dashP:false,atkP:false,hold:false,rel:false},keys={};
+const I={look:false,atkDir:'',atkCancel:false,x:0,jump:false,jumpP:false,dashP:false,atkP:false,hold:false,rel:false},keys={};
 const ATKK=['KeyJ','KeyX'];
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.code;keys[k]=true;unlock();if(k==='Escape'){toggleMenu();return}if(open())return;if(k==='Enter'&&talk.on){talkNext();return}if(['Space','KeyK','ArrowUp'].includes(k)){if(k!=='ArrowUp')I.jumpP=true;if($('title').hidden)e.preventDefault()}if(['ShiftLeft','ShiftRight','KeyL','KeyC'].includes(k))I.dashP=true;if(k==='KeyQ'||k==='KeyE')swapWpn();if(ATKK.includes(k))fire(keys.KeyW||keys.ArrowUp?'up':keys.KeyS||keys.ArrowDown?'down':'')});
 addEventListener('keyup',e=>{keys[e.code]=false;if(ATKK.includes(e.code))I.rel=true});
-function letGo(){for(const k in keys)keys[k]=false;touches.clear();sticks.length=0;stick=null;pend=null;I.hold=I.jumpP=I.dashP=I.atkP=I.rel=false;P.chg=0}
+function letGo(){for(const k in keys)keys[k]=false;touches.clear();sticks.length=0;stick=null;pend=null;I.look=I.hold=I.jumpP=I.dashP=I.atkP=I.rel=false;P.chg=0}
 addEventListener('blur',()=>{letGo();dives.clear()});document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(playing&&!open()&&!P.dead)toggleMenu();if(ac)ac.suspend()}else if(ac&&touched)ac.resume()});
 addEventListener('contextmenu',e=>e.preventDefault());
 let W=800,H=400,S=1,rot=false,wantRot=false,dpr=1,VW=800,VH=410;
@@ -40,6 +40,7 @@ function arrows(){const s=kMass(),q=OPT.kp.lr||[118,70],m=lim(SA.l+q[0]*s,SA.l+1
 function local(e){return rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
 let liftB=0,liftT=-1e9;function btns(){const n=performance.now();if(n-liftT>700){liftT=n;const f=document.querySelector('iframe');liftB=f&&f.offsetHeight>0&&!rot?54:0}return btnsAt(H-liftB-SA.b*.5,habe().length>1&&!BARE)}
 const KNOPF={wpn:[180,140,27],jump:[72,78,48],dash:[178,52,37],atk:[84,190,43]};
+const LOOK=[118,152,27];function lookR(){const s=kMass(),[a,b]=OPT.kp.look||LOOK,r=LOOK[2]*s;return{x:lim(SA.l+a*s,r+2,W*.45-r),y:lim(H-SA.b*.5-b*s,56+r,H-r-2),r}}
 function btnsAt(H1,mitW){const s=kMass(),o={};for(const k in KNOPF){if(k==='wpn'&&!mitW)continue;const[a,b]=OPT.kp[k]||KNOPF[k],r=KNOPF[k][2]*s;o[k]={x:lim(W-SA.r-a*s,W*.47+r,W-r-2),y:lim(H1-b*s,56+r,H1-r-2),r}}return o}
 const pauseR=()=>R(W-58-SA.r,8,48,44),druck={},hit=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 const dives=new Map();
@@ -52,6 +53,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const p=local(
  if(H>W){wantRot=true;size();return}
  if(hit(p,pauseR())){toggleMenu();return}
  if(talk.on){talkNext();return}
+ {const b=lookR();if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+5){touches.set(e.pointerId,'look');dives.delete(e.pointerId);return}}
  if(p.x<W*.45){stick={id:e.pointerId,x:p.x};sticks.push(stick);return}
  let bk=null,bd=1e9;for(const[k,b]of Object.entries(btns())){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(k==='wpn'?d<=3&&d<bd:d<bd){bd=d;bk=k}}
  if(bd<46){touches.set(e.pointerId,bk);druck[bk]=performance.now();if(bk==='jump')I.jumpP=true;if(bk==='dash')I.dashP=true;if(bk==='wpn')swapWpn();if(bk==='atk'){pend={id:e.pointerId,x:p.x,y:p.y,t:performance.now(),dir:''};fire('')}}});
@@ -62,7 +64,7 @@ cv.addEventListener('pointermove',e=>{const p=local(e);if(pend&&pend.id===e.poin
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{if(pend&&pend.id===e.pointerId){if(ev==='pointerup')swipe(local(e));pend=null;I.rel=true}
  const i=sticks.findIndex(q=>q.id===e.pointerId);if(i>=0){sticks.splice(i,1);stick=sticks[sticks.length-1]||null}touches.delete(e.pointerId)});
 /* ein Finger, der waehrend eines Gespraechs links liegen blieb, laeuft danach weiter */
-function readInput(){if(!stick&&playing&&!talk.on&&!open())for(const[id,m]of dives)if(m.left){stick={id,x:m.h[m.h.length-1][1]};sticks.push(stick);break}let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);if(stick){const d=stick.x-arrows().mid;if(!stick.d||Math.abs(d)>9)stick.d=d<0?-1:1;x=stick.d}I.x=x;I.jump=!!(keys.Space||keys.KeyK)||[...touches.values()].includes('jump');I.hold=!!(pend&&!pend.dir)||ATKK.some(k=>keys[k])}
+function readInput(){if(!stick&&playing&&!talk.on&&!open())for(const[id,m]of dives)if(m.left){stick={id,x:m.h[m.h.length-1][1]};sticks.push(stick);break}let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);if(stick){const d=stick.x-arrows().mid;if(!stick.d||Math.abs(d)>9)stick.d=d<0?-1:1;x=stick.d}I.x=x;I.look=[...touches.values()].includes('look')||!!(keys.ArrowDown||keys.KeyS)&&!x&&P.ground;I.jump=!!(keys.Space||keys.KeyK)||[...touches.values()].includes('jump');I.hold=!!(pend&&!pend.dir)||ATKK.some(k=>keys[k])}
 /* ---------- Physik ---------- */
 function gather(){near=solids.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&s.y<P.y+620&&s.y+s.h>P.y-600);nearO=ows.filter(s=>!s.off&&s.x<P.x+520&&s.x+s.w>P.x-500&&Math.abs(s.y-P.y)<620)}
 const frei=(x,y)=>!near.some(s=>!s.off&&over({x,y,w:P.w,h:P.h},s));

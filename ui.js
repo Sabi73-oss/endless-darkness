@@ -11,6 +11,7 @@ const UI={c:new Map(),K:3,
   else if(k==='jump'){P2('M0 -24 L20 1 Q9 -5 0 -5 Q-9 -5 -20 1Z');P2('M0 1 L15 19 Q7 14 0 14 Q-7 14 -15 19Z')}
   else if(k==='dash')P2('M24 -3 Q8 -20 -20 -16 Q-6 -11 -2 -7 Q-16 -9 -27 -2 Q-12 -2 -5 3 Q-15 4 -21 13 Q8 17 24 -3Z');
   else if(k==='atk'){P2('M-15 24 L-19 19 L-7 6 L-2 11Z');P2('M-9 9 Q-24 -8 -10 -20 Q6 -30 24 -12 Q8 -19 -1 -12 Q-10 -4 0 9 Q-3 13 -9 9Z')}
+  else if(k==='look'){x.lineWidth=9;const s=new Path2D('M-27 -8 Q0 -31 27 -8 Q0 13 -27 -8Z');x.strokeStyle=ink;x.stroke(s);x.strokeStyle=col;x.lineWidth=4;x.stroke(s);x.fillStyle=col;x.beginPath();x.arc(0,-5,7,0,7);x.fill();P2('M-11 14 L0 20 L11 14 L0 29Z')}
   else if(k==='pause'){P2('M-10 -13 L-3 -12 L-4 13 L-11 12Z');P2('M4 -12 L11 -13 L10 12 L3 13Z')}
   else if(k==='sichelW'){P2('M-15 24 L-19 19 L-7 6 L-2 11Z');P2('M-9 9 Q-24 -8 -10 -20 Q6 -30 24 -12 Q8 -19 -1 -12 Q-10 -4 0 9 Q-3 13 -9 9Z')}
   else if(k==='ketteW'){P2('M-24 20 L-20 24 L8 -4 L4 -8Z');P2('M4 -8 L25 -25 L9 -3 Q18 0 20 11 Q12 4 3 3 L8 -4Z')}
@@ -85,12 +86,12 @@ function ordnen(){const o=el('div','',null,app);o.id='ordnen';const box=el('div'
  const r1=regl('Größe','kg',70,130),r2=regl('Deckkraft','ks',30,100),b=el('div','btns',null,box);
  const zu=()=>{removeEventListener('resize',lage);sp();dirty=true;o.remove()};
  btn(b,'Zurücksetzen',()=>{OPT.kg=100;OPT.ks=85;OPT.kp={};r1();r2();lage();sp()}).className='wood small';btn(b,'Fertig',zu).className='wood small';
- const alle=()=>{const a=arrows(),q=btnsAt(H-SA.b*.5,true);return{left:{...a.l,r:48*a.s},right:{...a.r,r:48*a.s},...q}};
- function lage(){const A=alle();for(const k in A){let c=T[k];const{x,y,r}=A[k],z=(48+8)*2*r/48;if(!c){c=T[k]=el('canvas','kn',null,o);const m=UI.medal(k==='wpn'?SAVE.cur+'T':k);c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);zieh(c,k)}Object.assign(c.style,{left:x-z/2+'px',top:y-z/2+'px',width:z+'px',height:z+'px',opacity:OPT.ks/100})}}
+ const alle=()=>{const a=arrows(),q=btnsAt(H-SA.b*.5,true);return{look:lookR(),left:{...a.l,r:48*a.s},right:{...a.r,r:48*a.s},...q}};
+ function lage(){const A=alle();for(const k in A){let c=T[k];const{x,y,r}=A[k],z=(48+8)*2*r/48;if(!c){c=T[k]=el('canvas','kn',null,o);const m=UI.medal(k==='wpn'?(L=>L[(L.indexOf(SAVE.cur)+1)%L.length])(habe())+'T':k==='atk'?waffZ():k);c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);zieh(c,k)}Object.assign(c.style,{left:x-z/2+'px',top:y-z/2+'px',width:z+'px',height:z+'px',opacity:OPT.ks/100})}}
  function zieh(c,k){const lr=k==='left'||k==='right',key=lr?'lr':k;let g0=null;
   c.onpointerdown=e=>{e.preventDefault();const p=local(e),A=alle()[k];g0={dx:A.x-p.x,dy:A.y-p.y,id:e.pointerId};try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add('zieht')};
   c.onpointermove=e=>{if(!g0||g0.id!==e.pointerId)return;const p=local(e),s=kMass(),x=p.x+g0.dx,y=p.y+g0.dy,vor=OPT.kp[key],hb=H-SA.b*.5;
-   const setz=(x,y)=>{OPT.kp[key]=lr?[(x+(k==='left'?56:-56)*s-SA.l)/s,(hb-y)/s]:[(W-SA.r-x)/s,(hb-y)/s];const A=alle(),me=A[k];/* gemerkt wird, was wirklich auf dem Schirm landet */if(lr)OPT.kp.lr=[(arrows().mid-SA.l)/s,(hb-me.y)/s];else OPT.kp[key]=[(W-SA.r-me.x)/s,(hb-me.y)/s];return lr||!Object.entries(A).some(([n,q])=>n!==k&&Math.hypot(q.x-me.x,q.y-me.y)<q.r+me.r+3*s)};
+   const setz=(x,y)=>{OPT.kp[key]=lr?[(x+(k==='left'?56:-56)*s-SA.l)/s,(hb-y)/s]:k==='look'?[(x-SA.l)/s,(hb-y)/s]:[(W-SA.r-x)/s,(hb-y)/s];const A=alle(),me=A[k];/* gemerkt wird, was wirklich auf dem Schirm landet */if(lr)OPT.kp.lr=[(arrows().mid-SA.l)/s,(hb-me.y)/s];else OPT.kp[key]=[(k==='look'?me.x-SA.l:W-SA.r-me.x)/s,(hb-me.y)/s];const B=alle();return!Object.entries(B).some(([n,q])=>n!==k&&!(lr&&(n==='left'||n==='right'))&&[B[k],...(lr?[B[k==='left'?'right':'left']]:[])].some(w=>Math.hypot(q.x-w.x,q.y-w.y)<q.r+w.r+1*s))};
    if(!setz(x,y)){if(vor)OPT.kp[key]=vor;else delete OPT.kp[key]}lage()};
   c.onpointerup=c.onpointercancel=()=>{g0=null;c.classList.remove('zieht');sp()}}
  addEventListener('resize',lage);lage()}
