@@ -13,7 +13,7 @@ function sBild(){try{ohneUI=true;draw();const q=$('c'),c=mk(300,150),x=c.getCont
 const sSpielt=()=>playing&&(STORY()||ROOM==='prolog'&&!PRAC);
 function sBildAuto(){if(sSpielt()&&!SIM)sSchreib('ed-bild',{b:sBild()})}
 function sSichern(i,bild){const im=sSpielt(),s={...SAVE,ort:undefined,time:SAVE.time+(im?time:0),wann:Date.now(),bild};delete s.ges;delete s.pos;
- if(im){const kampf=boss&&!['sleep','dead'].includes(boss.st);if(!kampf&&!ended&&!P.dead&&(ROOM!=='prolog'||BARE&&!frozen))s.pos={r:ROOM,x:Math.round(P.safe.x),y:Math.round(P.safe.y*10)/10};if(ROOM!=='prolog'&&area?.n)s.ort=area.n}
+ if(im){const kampf=boss&&!['sleep','dead'].includes(boss.st);if(!kampf&&!ended&&!P.dead&&!LV.r2&&(ROOM!=='prolog'||BARE&&!frozen))s.pos={r:ROOM,x:Math.round(P.safe.x),y:Math.round(P.safe.y*10)/10};if(ROOM!=='prolog'&&area?.n)s.ort=area.n}
  if(!sSchreib(sKey(i),s))return false;if(!SIM){SAVE.ges=s.time;sSchreib('glutschal-save',{...SAVE,time:s.time,ges:s.time})}return true}
 function sLaden(i){const s=sLies(i);if(!s)return;const f=()=>{SIM=null;if(i){delete s.bild;delete s.wann;delete s.ort;SAVE={...SAVE0,...s,broken:[...(s.broken||[])],bv:2,ges:s.time};sSchreib('ed-bild',{b:sLies(i).bild});sSchreib('glutschal-save',SAVE)}panel.hidden=true;start(sRaum(SAVE))};
  if($('title').hidden){boss=null;ended=0;outE=null;talk.on=frozen=false;f()}else{panel.hidden=true;leave(f)}}

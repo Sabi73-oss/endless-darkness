@@ -52,7 +52,7 @@ function beckenStep(dt){for(const b of LV.becken){if(b.zeit&&!b.an&&b.y>=b.lo-1)
  for(const o of ows)if(o.fl!==undefined){const b=LV.becken[o.fl],w=b.y-9+Math.sin(time*1.7+o.x)*(b.y-9<o.y0?1.3:0),ny=Math.min(o.y0,w),d=ny-o.y;if(d){const auf=P.on===o&&P.ground&&!P.dead&&!P.gone;o.y=ny;if(auf){P.y=ny-P.h;P.oy+=d;P.vy=0}}}}
 /* Wer ins Wasser faellt: Becken in den Anfangszustand, damit man nie festsitzt */
 function beckenZurueck(x){for(const b of LV.becken||[])if(x>b.x0-5&&x<b.x1+5){b.an=b.st;b.t=0;b.w1=0;b.v=0;b.y=b.an?b.hi:b.lo;b.w.y=b.y}}
-const imBecken=(x,y)=>LV.meer&&((LV.becken||[]).some(b=>x>b.x0&&x<b.x1&&y>b.hi-6)||LV.turm&&x>LV.turm.x0-60&&x<LV.turm.x1&&LV.turm.st>0&&LV.turm.st<3);
+const imBecken=(x,y)=>LV.meer&&(x>1690&&x<2015&&y>430&&y<610||(LV.becken||[]).some(b=>x>b.x0&&x<b.x1&&y>b.hi-6)||LV.turm&&x>LV.turm.x0-60&&x<LV.turm.x1&&LV.turm.st>0&&LV.turm.st<3);
 /* ---------- Der Turm ---------- */
 function turmLos(e){const T=LV.turm;T.st=1;T.t=0;e.sw=1;e.d=P.face;ton('glockeG',.6);addTrauma(.7);hitStop(.12);buzz(50);wellen.push({x:e.x,y:e.y-80,t:0,g:1});T.tuer.off=false;nearT=0;voice.q=[];musicMode('boss')}
 function turmReset(){const T=LV.turm;if(!T)return;T.st=0;T.t=0;T.wy=T.y+90;T.w.y=T.wy;T.tuer.off=true;nearT=0}
@@ -91,8 +91,8 @@ function nixKI(e,dt,px,py){const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?1:-1,
  switch(e.st){
  case'idle':case'sleep':e.tief=1;if(see&&ad<250){e.st='alert';e.t=.42;e.awake=true;e.face=dir;VOICE.nix();dust(e.x,e.y,10,'#8fb0aa',120,.5)}return 0;
  case'alert':e.tief=Math.max(0,e.t/.42);if(e.t<=0){e.tief=0;e.st='walk';e.cd=.35}return 0;
- case'flinch':if(e.t<=0)e.st='walk';return 0;
- case'walk':if(!see){e.lost=(e.lost||0)+dt;if(e.lost>1.6||P.dead){e.lost=0;e.st='idle';e.awake=false}return 0}e.lost=0;HIN(e,dir);
+ case'flinch':e.tief=0;if(e.t<=0)e.st='walk';return 0;
+ case'walk':e.tief=0;if(!see){e.lost=(e.lost||0)+dt;if(e.lost>1.6||P.dead){e.lost=0;e.st='idle';e.awake=false}return 0}e.lost=0;HIN(e,dir);
   if(e.cd<=0&&tokenT<=0&&dir===e.face&&ad<K.range&&Math.abs(py+20-e.y)<70){wind(e);return 0}
   if(!(e.taCd>e.age)&&!foes.some(o=>o!==e&&(o.st==='ab'||o.st==='unter'||o.st==='auf'))&&(e.reiz>1||e.cd<=0&&ad>112&&ad<330&&tokenT<=0)){e.st='ab';e.t=.3;e.reiz=0;e.taCd=e.age+3.6;ton('tauch',.34);return 0}
   return ad>K.range-14?e.face*K.speed:0;

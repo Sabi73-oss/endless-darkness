@@ -16,7 +16,7 @@ function camera(dt){const k=r=>1-Math.exp(-r*dt),x=ix(),y=iy(),riese=boss&&boss.
  let tx=x+11+look,ty=camY;if(fight){tx=lim((x+boss.x)/2,boss.A.x0+VW/2-120,boss.A.x1-VW/2+120);ty=boss.y-(riese?112:boss.kind?84:108)}else{/* an Kanten und im Fall nach unten schauen */
   let want=0;if(P.ground&&!P.dead){const d=P.face||1,q=x+11,h=Math.max(dropAt(q+d*46),dropAt(q+d*92),Math.abs(P.vx)<60?dropAt(q-d*34):0);if(h>70){edgeT+=dt;if(edgeT>.1)want=lim(h*.5,40,132)}else edgeT=0}else if(!P.wall){want=P.vy>120?Math.min(150,70+P.vy*.12):lookD}else want=dropAt(x+11)>140?64:0;
   if(LV.haken&&SAVE.kette&&(!P.ground||P.homing)&&dummies.some(d=>d.hook&&Math.abs(d.x-x)<330&&d.y<y+30&&y-d.y<330))want=-118;lookD+=(want-lookD)*k(want>lookD?4.2:want<-50?3.6:2.4);ty+=40+lookD}if(ROOM==='arena')tx=lim(tx,LV.x0+VW/2-120,LV.x1+120-VW/2);
- {const u=ROOM==='prolog'?0:lim((3780-x)/200,0,1);if(u>0){const lo=-190+VH*.58+2,hi=640-VH*.4;ty+=(lim(ty,lo,hi)-ty)*u}}cam.x+=(tx-cam.x)*k(fight?3:7.5);cam.y+=(ty-cam.y)*k(P.vy>500?11:4.6);if(!fight&&Math.abs(cam.x-x)>VW*.36)cam.x=x+Math.sign(cam.x-x)*VW*.36;
+ {const u=ROOM==='prolog'?0:lim((3780-x)/200,0,1);if(u>0){const lo=-190+VH*.58+2,hi=640-VH*.4;ty+=(lim(ty,lo,hi)-ty)*u}}if(LV.turm&&x>LV.turm.x0+4&&x<LV.turm.x1-4&&y>LV.turm.top+30&&y<LV.turm.y+20){const a=LV.turm.x0-90+VW/2,b=LV.turm.x1+90-VW/2;tx=a>b?(a+b)/2:lim(tx,a,b)}if(LV.mond&&x>9060&&x<9985&&y>-2230){const a=8890+VW/2,b=10112-VW/2;tx=a>b?9500:lim(tx,a,b)}cam.x+=(tx-cam.x)*k(fight?3:7.5);cam.y+=(ty-cam.y)*k(P.vy>500?11:4.6);if(!fight&&Math.abs(cam.x-x)>VW*.36)cam.x=x+Math.sign(cam.x-x)*VW*.36;
  const a=LV.x0+VW/2-70,b=LV.x1-VW/2+70;cam.x=a>b?(a+b)/2:lim(cam.x,a,b)}
 /* ---------- Anzeige ---------- */
 const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
