@@ -178,7 +178,7 @@ function step(dt){
  for(const w of waters)if(P.x+11>w.x&&P.x+11<w.x+w.w&&P.y+P.h>w.y+18){if(w.turm){if(!P.dead&&!GOD){ton('platsch',.5);P.hp=0;die()}}else hazard(w.tief?'tief':'water');break}
  if(P.y>FALL)hazard('water');
  /* letzte sichere Stelle merken */
- if(P.ground&&P.on&&!/^(c|brand|floss)/.test(P.on.k||'')&&!imBecken(P.x+11,P.y+40)&&!P.on.door&&!P.on.mv&&P.inv<=0){const m=P.on;if(P.x>m.x+6&&P.x+P.w<m.x+m.w-6&&!spikes.some(s=>!s.off&&Math.abs(s.x+s.w/2-P.x-11)<s.w/2+46&&Math.abs(s.y-P.y)<110)){P.safeT+=dt;if(P.safeT>.12)P.safe={x:P.x,y:P.y}}else P.safeT=0}else P.safeT=0;
+ if(P.ground&&P.on&&!/^(c|brand|floss|blume|stein)/.test(P.on.k||'')&&!imBecken(P.x+11,P.y+40)&&!P.on.door&&!P.on.mv&&P.inv<=0){const m=P.on;if(P.x>m.x+6&&P.x+P.w<m.x+m.w-6&&!spikes.some(s=>!s.off&&Math.abs(s.x+s.w/2-P.x-11)<s.w/2+46&&Math.abs(s.y-P.y)<110)){P.safeT+=dt;if(P.safeT>.12)P.safe={x:P.x,y:P.y}}else P.safeT=0}else P.safeT=0;
  worldStep(dt);I.jumpP=I.dashP=I.atkP=false}
 let FALL=900;
 /* ---------- Effekte und Schal ---------- */

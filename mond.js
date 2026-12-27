@@ -37,9 +37,9 @@ const MONDART={moon(t){const s=this.ms||(this.ms={...mondNeu(),x:VW*.74,cx:cam.x
  let f=!playing||!s.seen?0:1;const amFeuer=playing&&!fight&&LV.ents.some(e=>e.t==='shrine'&&e.lit&&Math.abs(e.x-P.x-11)<70&&Math.abs(e.y-P.y-P.h)<60);
  if(mondWill){mondWill.t-=dt;if(mondWill.t<=0)mondWill=null}
  if(f){if(mondWill)f=mondWill.f;else if(P.dead)f=3;else if(fight)f=boss.ph===3||P.hp<=1?3:2;else if(P.hp<=1)f=3;else if(amFeuer&&s.st>1.6)f=0;}
- const jetzt=mondWill&&(mondWill.f===4||mondWill.v>=5);if(jetzt)s.halt=0;mondGesicht(s,f,dt,jetzt&&s.f!==f&&s.lid<.5);const bk=LV.mond&&LV.blk;if(bk&&s.seen){const na=bk.nah||0;s.f=s.n=P.dead?3:na>.3?1:2;s.g=undefined;s.lid=P.dead?0:Math.max(0,1-Math.max(bk.k*(bk.p===1?1.1:1),na*1.2))}
+ const jetzt=mondWill&&(mondWill.f===4||mondWill.v>=5);if(jetzt)s.halt=0;mondGesicht(s,f,dt,jetzt&&s.f!==f&&s.lid<.5);const bk=LV.mond&&LV.blk;if(bk&&s.seen){const na=bk.nah||0;s.f=s.n=P.dead?3:na>.3?1:bk.wut>.5?3:2;s.g=undefined;s.lid=P.dead?0:Math.max(0,1-Math.max(bk.k*(bk.p===1?1.1:1),na*1.2))}
  /* Wohin er schaut: zu dir, im Kampf auch zum Gegner, und wenn du lange stehst, zu dem, was du uebersehen hast */
- const K=1+(LV.mond?.45+(LV.blk?.nah||0)*2.3+(LV.blk?.k||0)*.12:0)+.3*pr+(P.dead?.42:0)+Math.min(.16,Math.max(0,s.st-2)*.03);s.k+=(K-s.k)*Math.min(1,dt*(P.dead?1.3:.7));const R=VH*.118*s.k,x=s.x,y=VH*(LV.mond?.25+(LV.blk?.nah||0)*.12:.235)-(this.vv||0)+Math.sin(t*.23)*4;
+ const K=1+(LV.mond?.45+(LV.blk?.nah||0)*2.3+(LV.blk?.wut||0)*1.1+(LV.blk?.k||0)*.12:0)+.3*pr+(P.dead?.42:0)+Math.min(.16,Math.max(0,s.st-2)*.03);s.k+=(K-s.k)*Math.min(1,dt*(P.dead?1.3:.7));const R=VH*.118*s.k,x=s.x,y=VH*(LV.mond?.25+(LV.blk?.nah||0)*.12:.235)-(this.vv||0)+Math.sin(t*.23)*4;
  s.zt-=dt;if(s.zt<=0){s.zt=1.6+Math.random()*2.4;s.zi=null;if(fight&&Math.random()<.4)s.zi=boss;else if(s.st>4&&Math.random()<.6)s.zi=LV.ents.find(e=>(e.t.startsWith('heart')||e.t==='skill'||e.t==='rune'&&!e.read)&&!e.gone&&Math.abs(e.x-P.x)<1300)||null}
  const zx=s.zi?s.zi.x:P.x+11,zy=s.zi?s.zi.y-40:P.y,px=VW/2-cam.x+zx,py=VH*.58-cam.y+zy,dx=px-x,dy=py-y,d=Math.hypot(dx,dy)||1,n=Math.min(1,d/(VH*.34));mondBlick(s,dx/d*n,dy/d*n,dt,P.dead?9:4.2);
  s.rot+=(lim(dx/VW,-.5,.5)*.1-s.rot)*Math.min(1,dt*1.2);s.glut+=((f===4?1.5:f===3?1.1:.55+.2*pr)-s.glut)*Math.min(1,dt*2);

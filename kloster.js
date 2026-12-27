@@ -2,10 +2,10 @@
 /* ---------- Kapitel 5: Das Mondkloster ----------
  Hier wurde zu ihm gebetet. Oeffnet er die Augen, faellt sein Licht schraeg herab: Es zehrt an der Flamme, die Nonnen erstarren
  darin zu Stein, und die Mondblumen gehen auf. Schatten gibt alles, was zwischen dir und ihm steht. Auch eine Nonne. */
-const KW=/*GEO5*/{"FL": [[0, 3300, 300, "e"], [3300, 4320, -420, "e"], [4320, 4560, -300, "t"], [4560, 5300, -560, "e"], [5720, 7340, -480, "e"], [7340, 8900, -480, "h"], [8900, 10000, -480, "h"], [10000, 11900, -2300, "e"]], "TF": [[5300, 5720, 120]], "DA": [[700, 300, 200], [1180, 300, 180], [1780, 300, 200], [2560, 300, 190], [3420, -420, 180], [5760, -480, 170], [6250, -480, 170], [6800, -480, 170]], "ST": [[1490, 300], [2160, 300], [4180, -420], [4900, -560]], "BL": [[3130, 165, 110], [3000, 40, 110], [3180, -210, 110], [3060, -335, 110], [5400, -600, 110], [5560, -640, 110]], "TB": [[9240, -620, 120], [9450, -745, 120], [9660, -865, 120], [9610, -1085, 120], [9390, -1205, 120], [9230, -1425, 120], [9450, -1555, 120], [9660, -1675, 120], [9600, -1915, 120], [9370, -2035, 120], [9230, -2265, 120], [9460, -2340, 120], [9690, -2420, 120]], "LE": [[2960, -90, 190], [9850, -960, 150], [9000, -1310, 150], [9850, -1790, 150], [9000, -2145, 150], [8090, -650, 130], [8470, -650, 120], [8620, -800, 170]], "SC": [1270, 2655, 3510, 4775, 5845, 7560, 9120, 10180]}/*ENDE5*/,NEIG=.577;/* Licht kommt von links oben: je Einheit Hoehe so weit nach links */
-function buildKloster(){LV=blank();LV.k=5;LV.mond=1;LV.x0=0;LV.x1=11900;LV.fall=1500;LV.start=[90,258];
- sol(-600,-1800,600,3600,'e',{slick:1});sol(11900,-4200,400,4200,'e',{slick:1,nt:1});
- for(const[a,b,y,k]of KW.FL){sol(a,y,b-a,a===10000?3000:2600,'e',{slick:a===3300||a===10000?1:0});if(k==='t')LV.spikes.push(R(a+6,y-14,b-a-12,18))}
+const KW=/*GEO5*/{"FL": [[0, 3300, 300, "e"], [3300, 4320, -420, "e"], [4320, 4560, -300, "t"], [4560, 5300, -560, "e"], [5720, 7340, -480, "e"], [7340, 8900, -480, "h"], [8900, 10000, -480, "h"], [10000, 11700, -2300, "e"], [11915, 12344, -2300, "p"], [12850, 13243, -2420, "p"], [13703, 14103, -2440, "p"], [14472, 14714, -2520, "p"], [15313, 15900, -2440, "e"]], "TF": [[5300, 5720, 120], [11700, 15320, -1720]], "DA": [[700, 300, 200], [1180, 300, 180], [1780, 300, 200], [2560, 300, 190], [3420, -420, 180], [5760, -480, 170], [6250, -480, 170], [6800, -480, 170], [12090, -2300, 180], [13830, -2440, 180], [15400, -2440, 180]], "ST": [[1490, 300], [2160, 300], [4180, -420], [4900, -560], [12990, -2420], [14512, -2520]], "BL": [[3130, 165, 110], [3000, 40, 110], [3180, -210, 110], [3060, -335, 110], [5400, -600, 110], [5560, -640, 110], [12440, -2390, 110], [12660, -2450, 110], [14200, -2530, 110]], "TB": [[9240, -620, 120], [9450, -745, 120], [9660, -865, 120], [9610, -1085, 120], [9390, -1205, 120], [9230, -1425, 120], [9450, -1555, 120], [9660, -1675, 120], [9600, -1915, 120], [9370, -2035, 120], [9230, -2265, 120], [9460, -2340, 120], [9690, -2420, 120]], "LE": [[2960, -90, 190], [9850, -960, 150], [9000, -1310, 150], [9850, -1790, 150], [9000, -2145, 150], [8090, -650, 130], [8470, -650, 120], [8620, -800, 170]], "SC": [1270, 2655, 3510, 4775, 5845, 7560, 9120, 10180, 13920], "CB": [[13290, -2430, 90], [13430, -2465, 90], [13570, -2490, 90], [14770, -2510, 96], [14950, -2550, 96], [15130, -2510, 96]]}/*ENDE5*/,NEIG=.577;/* Licht kommt von links oben: je Einheit Hoehe so weit nach links */
+function buildKloster(){LV=blank();LV.k=5;LV.mond=1;LV.x0=0;LV.x1=15900;LV.fall=1500;LV.start=[90,258];
+ sol(-600,-1800,600,3600,'e',{slick:1});sol(15900,-4200,400,4200,'e',{slick:1,nt:1});
+ for(const[a,b,y,k]of KW.FL){if(k==='p'){sol(a,y,b-a,50,'e');continue}sol(a,y,b-a,a===10000?3000:2600,'e',{slick:a===3300||a>=10000?1:0});if(k==='t')LV.spikes.push(R(a+6,y-14,b-a-12,18))}
  for(const[a,b,y]of KW.TF){const w=R(a,y,b-a,3000);w.tief=1;LV.waters.push(w)}
  /* Halle und Turm */
  sol(7340,-3400,100,2760,'mauer',{nt:1,slick:1});sol(7440,-3400,1460,2390,'mauer',{nt:1,slick:1});sol(8900,-3400,100,2760,'mauer',{nt:1,slick:1});
@@ -15,27 +15,30 @@ function buildKloster(){LV=blank();LV.k=5;LV.mond=1;LV.x0=0;LV.x1=11900;LV.fall=
  for(const[x,y,w]of[[3600,-655,665],[4540,-795,755]])plat(x,y,w,'arkade');
  for(const[x,y]of KW.ST)sol(x-26,y-126,52,130,'statue');
  for(const[x,y,w]of KW.BL)plat(x,y,w,'blume',{bl:{k:0,a:0},off:true});for(const[x,y,w]of KW.TB)plat(x,y,w,'blume',{bl:{k:0,a:0,s:1},off:true});
+ for(const[x,y,w]of KW.CB)plat(x,y,w,'cstein',{t:0,sh:0});
  LV.blk={p:0,t:0,k:0,an:0};LV.strahl=[];LV.innen=(x,y)=>x>7340&&x<10010&&y>-2700;
  for(const x of KW.SC){const f=KW.FL.find(q=>q[0]<=x&&q[1]>x);shrine(x,f[2])}
- ent('spiegel',7773,-480,{z:0,n:2,id:0});ent('spiegel',8330,-480,{z:0,n:3,id:1});ent('knospe',8330,-770,{o:0});ent('rune',8700,-800,{id:5});
- ent('npc',11000,-2300,{id:5,f:1});ent('door',11640,-2300,{plain:1});
+ ent('spiegel',7773,-480,{z:0,n:3,id:0});ent('spiegel',8330,-480,{z:0,n:3,id:1});ent('knospe',8330,-770,{o:0});ent('rune',8700,-800,{id:5});
+ ent('npc',11000,-2300,{id:5,f:1});ent('door',15680,-2440,{plain:1});
  LV.arena=[{x0:5940,x1:7180,y:-480,id:'k',wellen:[[['moench',.35],['moench',.85]],[['falter',.2],['falter',.8],['moench',.6]],[['moench',.15],['guard',.85],['falter',.5]]]}];
  for(const a of LV.arena)a.h=[sol(a.x0-30,a.y-330,30,330,'gitter',{door:1,slick:1,off:true}),sol(a.x1,a.y-330,30,330,'gitter',{door:1,slick:1,off:true})];
  foe('falter',1080,300);foe('moench',1640,300);foe('falter',2230,300);foe('moench',2360,300);
  foe('moench',4060,-420);foe('falter',4880,-560);foe('moench',5140,-560);
  foe('moench',8080,-480);foe('moench',8560,-480);
+ foe('moench',14020,-2440);foe('falter',13020,-2420);foe('falter',14600,-2520);foe('falter',15460,-2440);
  foe('falter',9500,-480);foe('falter',9550,-480,{hoch:1});
- LV.areas=[{x:-600,n:'Der weiße Garten',amb:[212,210,228]},{x:3310,n:'Kreuzgang',amb:[206,204,224]},{x:5730,n:'Hof der Schweigenden',amb:[208,206,226]},{x:7400,n:'Saal ohne Sonne',amb:[182,180,206]},{x:9000,n:'Sternwarte',amb:[174,174,204]},{x:10060,n:'Ganz oben',amb:[214,214,230]}].map(a=>({...a,fix:1,bg:0}));
+ LV.areas=[{x:-600,n:'Der weiße Garten',amb:[212,210,228]},{x:3310,n:'Kreuzgang',amb:[206,204,224]},{x:5730,n:'Hof der Schweigenden',amb:[208,206,226]},{x:7400,n:'Saal ohne Sonne',amb:[182,180,206]},{x:9000,n:'Sternwarte',amb:[174,174,204]},{x:10060,n:'Ganz oben',amb:[214,214,230]},{x:11760,n:'Die lange Brücke',amb:[206,204,226]}].map(a=>({...a,fix:1,bg:0}));
  LV.glut=[];LV.pools=[];LV.lamps=[];LV.decor=[];LV.backs=[];LV.haken=[];LV.deep=[];
- LV.rufe=[[260,'Er blinzelt.'],[1500,'Mach dich klein.'],[3460,'Sie haben zu ihm gebetet.'],[7560,'Auch sein Licht muss gehorchen.'],[10130,'Sieh ihn nicht an.']].map(([x,l])=>({x,l}));voice={l:'',t:0,q:[]};return LV}
+ LV.rufe=[[260,'Er blinzelt.'],[1500,'Mach dich klein.'],[3460,'Sie haben zu ihm gebetet.'],[7560,'Auch sein Licht muss gehorchen.'],[10130,'Sieh ihn nicht an.'],[11740,'Lauf.'],[15360,'Jetzt weiß er, wo wir sind.']].map(([x,l])=>({x,l}));voice={l:'',t:0,q:[]};return LV}
 /* ---------- Schatten ----------
  Vom Punkt schraeg nach links oben: steht etwas im Weg? */
 const wirft=()=>{const L=LV.wurf_||(LV.wurf_=[...LV.solids.filter(s=>!s.door&&s.k!=='mauer'),...LV.ows.filter(o=>o.k==='dach'||o.k==='balkon'||o.k==='arkade').map(o=>({x:o.x,y:o.y,w:o.w,h:14}))]);return L};
 function imSchatten(x,y,ich){const T=s=>{const u=s.y+s.h,o=s.y;if(o>=y)return false;const a=x-(y-o)*NEIG,b=x-(y-Math.min(u,y))*NEIG;return b>s.x&&a<s.x+s.w};for(const s of wirft())if(s.x<x+60&&s.x>x-1500&&T(s))return true;
  for(const e of foes)if(e!==ich&&e.st==='stein'&&T({x:e.x-20,y:e.y-88,w:40,h:88}))return true;return false}
 /* ---------- Der Blick ---------- */
-const BLT=[5.2,1.15,3.3,.55];/* zu, Lider gehen auf, offen, Lider gehen zu */
-function blickStep(dt){const b=LV.blk,oben=P.x>10040&&P.y<-2250;b.nah=lim((b.nah||0)+(oben?dt*.35:-dt*.6),0,1);
+const BLT1=[5.2,1.15,3.3,.55],BLT2=[2.4,1,3.9,.45];/* zu, Lider gehen auf, offen, Lider gehen zu */
+function blickStep(dt){const b=LV.blk,oben=P.x>10040&&P.x<11740&&P.y<-2250,wut=P.x>=11740,BLT=P.x>15330?BLT1:wut?BLT2:BLT1;b.wut=lim((b.wut||0)+(wut?dt*.7:-dt),0,1);b.nah=lim((b.nah||0)+(oben?dt*.35:-dt*.6),0,1);
+ if(!P.dead){if(wut&&!b.mu){b.mu=1;musicMode('boss')}if(b.mu===1&&P.x>15330&&P.ground){b.mu=2;musicMode('sieg')}}
  if(!b.an){if(P.x>430&&!P.dead)b.an=1,b.t=BLT[0]-1.4;else return}
  if(oben||P.dead){b.k=Math.max(0,b.k-dt*2);b.p=0;b.t=0;return}
  b.t+=dt;if(b.t>=BLT[b.p]){b.t=0;b.p=(b.p+1)%4;if(b.p===1)ton('mondauf',.42);if(b.p===3)ton('mondzu',.3)}
@@ -46,7 +49,7 @@ function strahlStep(dt){const b=LV.blk;LV.strahl=[];b.hot=0;const px=P.x+11,py=P
  /* Halle: Loch, Spiegel eins, Spiegel zwei */
  if(P.x>7000&&P.x<9000&&b.k>.3){const[a,c]=LV.ents.filter(e=>e.t==='spiegel'),S=LV.strahl;const blockt=(x0,y0,x1,y1)=>{/* achsenparallel */const X=Math.min(x0,x1)-5,Y=Math.min(y0,y1)-5,w=Math.abs(x1-x0)+10,h=Math.abs(y1-y0)+10;let best=null;const pr=(q,ich)=>{if(over(R(X,Y,w,h),q)){const d=x0===x1?Math.abs((y1>y0?q.y:q.y+q.h)-y0):Math.abs((x1>x0?q.x:q.x+q.w)-x0);if(!best||d<best.d)best={d,ich}}};pr({x:P.x+3,y:P.y+2,w:16,h:36},1);for(const e of foes)if(e.st!=='die'&&e.k==='moench')pr(R(e.x-12,e.y-84,24,84),e);
     if(best){if(best.ich===1)b.hot=1;else best.ich.licht=.2;const f=best.d;return x0===x1?[x0,y0,x0,y0+Math.sign(y1-y0)*f,1]:[x0,y0,x0+Math.sign(x1-x0)*f,y0,1]}return[x0,y0,x1,y1,0]};
-   const H=-536;let q=blockt(7773,-1060,7773,H);S.push(q);if(!q[4]){q=blockt(7773,H,a.z?8330:7442,H);S.push(q);if(a.z&&!q[4]){q=c.z===0?blockt(8330,H,8330,-481):c.z===1?blockt(8330,H,8872,H):blockt(8330,H,8330,-770);S.push(q);
+   const H=-536;let q=blockt(7773,-1060,7773,H);S.push(q);if(!q[4]){q=a.z?blockt(7773,H,a.z===1?8330:7442,H):blockt(7773,H,7773,-481);S.push(q);if(a.z===1&&!q[4]){q=c.z===0?blockt(8330,H,8330,-481):c.z===1?blockt(8330,H,8872,H):blockt(8330,H,8330,-770);S.push(q);
      if(!q[4]&&b.k>.6){if(c.z===1&&!SAVE.mtor){LV.torT=(LV.torT||0)+dt;if(LV.torT>.55){SAVE.mtor=1;saveNow();ton('tor',.45);addTrauma(.3);buzz(20)}}if(c.z===2){const k=LV.ents.find(e=>e.t==='knospe');if(!k.o){k.o=.01;ton('blume',.4)}}}}}}
  if(LV.mtor){const z=SAVE.mtor?1:0;LV.torK=(LV.torK??z)+((z-(LV.torK??z))>0?dt*.8:0);if(LV.torK>.5&&!LV.mtor.off){LV.mtor.off=true;nearT=0}if(!z&&LV.mtor.off){LV.mtor.off=false;nearT=0}}
  /* Turm */
@@ -54,9 +57,9 @@ function strahlStep(dt){const b=LV.blk;LV.strahl=[];b.hot=0;const px=P.x+11,py=P
    for(const f of ows)if(f.bl?.s){const X=TQ.x+an*(f.y-TQ.y);if(Math.abs(X-f.x-f.w/2)<58&&Math.abs(f.y-py)<460){if(f.bl.a<=0)ton('blume',.16,1+Math.random()*.2,0,f.x);f.bl.a=2.35}}}else b.st_=0}
 function blumenStep(dt){const b=LV.blk;for(const o of ows)if(o.bl){const q=o.bl;let z;if(q.s){q.a-=dt;z=q.a>.35?1:0}else z=b.p===1&&b.t>.45||b.p===2||b.p===3&&b.t<.2?1:0;const v=q.k;q.k=lim(q.k+(z?dt*5:-dt*3.4),0,1);const off=q.k<.45;if(off!==!!o.off){o.off=off;if(!off&&!q.s&&Math.abs(o.x-P.x)<600)ton('blume',.22,.9+Math.random()*.25,0,o.x)}}}
 /* ---------- Was das Licht mit dir macht ---------- */
-function lichtStep(dt){const b=LV.blk,px=P.x+11,py=P.y+16,drin=LV.innen(px,py);P.sch=P.sch||0;const aussen=!drin&&b.k>.86&&b.p===2&&!(P.x>10040&&P.y<-2250);
- P.lit=aussen&&!imSchatten(px,py)||!!b.hot;if(P.lit&&!P.dead&&!P.gone&&!frozen&&!(schonT>0)){P.sch+=dt/(b.hot?.42:1.45);if(Math.random()<.5)parts.push({x:px+(Math.random()-.5)*20,y:P.y+Math.random()*34,vx:20+Math.random()*50,vy:-20-Math.random()*50,l:.5,m:.5,c:Math.random()<.5?'#e8f0e4':'#a9b8b4',s:2,g:-30});if(P.sch>=1){P.sch=.3;if(hurt(1,px-40))ton('versteint',.4)}}else P.sch=Math.max(0,P.sch-dt*1.3)}
-function klosterReset(){if(!LV.mond)return;const b=LV.blk;b.p=0;b.t=0;b.k=0;b.hot=0;P.sch=0;LV.torT=0;for(const o of ows)if(o.bl){o.bl.a=0;o.bl.k=0;o.off=true}for(let i=ows.length;i--;)if(ows[i].k==='stein')ows.splice(i,1)}
+function lichtStep(dt){const b=LV.blk,px=P.x+11,py=P.y+16,drin=LV.innen(px,py);P.sch=P.sch||0;const aussen=!drin&&b.k>.86&&b.p===2&&!(P.x>10040&&P.x<11740&&P.y<-2250);
+ P.lit=aussen&&!imSchatten(px,py)||!!b.hot;if(P.lit&&!P.dead&&!P.gone&&!frozen&&!(schonT>0)){P.sch+=dt/(b.hot?.42:b.wut>.5?2.1:1.45);if(Math.random()<.5)parts.push({x:px+(Math.random()-.5)*20,y:P.y+Math.random()*34,vx:20+Math.random()*50,vy:-20-Math.random()*50,l:.5,m:.5,c:Math.random()<.5?'#e8f0e4':'#a9b8b4',s:2,g:-30});if(P.sch>=1){P.sch=.3;if(hurt(1,px-40))ton('versteint',.4)}}else P.sch=Math.max(0,P.sch-dt*1.3)}
+function klosterReset(){if(!LV.mond)return;const b=LV.blk;b.p=0;b.t=0;b.k=0;b.hot=0;b.mu=0;b.wut=0;P.sch=0;LV.torT=0;for(const o of ows)if(o.bl){o.bl.a=0;o.bl.k=0;o.off=true}for(let i=ows.length;i--;)if(ows[i].k==='stein')ows.splice(i,1)}
 function klosterTargets(){const o=[];for(const e of LV.ents){if(Math.abs(e.x-P.x)>260)continue;if(e.t==='spiegel')o.push({x:e.x-22,y:e.y-92,w:44,h:74,o:e,hit(){if(!(e.cd>0)){e.cd=.4;e.z=(e.z+1)%e.n;e.dreh=1;ton('spiegel',.4,1+e.z*.08,0,e.x);addTrauma(.1);buzz(10)}return'soft'}})}return o}
 function klosterStep(dt){if(!LV.mond)return;blickStep(dt);strahlStep(dt);blumenStep(dt);lichtStep(dt);
  for(const e of LV.ents){if(e.cd>0)e.cd-=dt;if(e.dreh>0)e.dreh=Math.max(0,e.dreh-dt*3);
@@ -104,10 +107,11 @@ function falterKI(e,dt,px,py){const K=e.K,dx=px-e.x,ad=Math.abs(dx),dir=dx>=0?1:
 const KLOSTERART={
  kp(n,x,y,o={}){const m=FR.kprops?.[n],im=IMG.kprops;if(!im||!m)return;const w=o.w||o.h*m[2]/m[3],h=o.hh||(o.h||o.w*m[3]/m[2]);g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(o.fl)g.scale(-1,1);g.globalAlpha*=o.a??1;g.drawImage(im,m[0],m[1],m[2],m[3],-w*(o.px??.5),-h*(o.py??1),w,h);g.restore()},
  klosterMitte(t){if(!LV.mond)return;if(!this.tl.length||window.ROH)this.roh();const l=cam.x-VW/2-60,r=cam.x+VW/2+60,b=LV.blk;
-  for(const e of LV.ents)if(e.t==='spiegel'&&e.x>l&&e.x<r){const y=e.y+8,d=ease(e.dreh||0);gi('dark',e.x,y-2,30,6,.5);const A=[[0,1],[0,0],[1.5708,0]][e.id?e.z:e.z?1:0];this.kp('spiegel',e.x,y,{h:104});const W=[[-.785,0],[.785,0],[0,0]],z=e.id?[0,2,1][e.z]:e.z?0:1,z0=e.id?[0,2,1][(e.z+2)%3]:e.z?1:0,ro=W[z][0]+(W[z0][0]-W[z][0])*d;g.save();g.translate(e.x,y-64);g.rotate(ro);g.scale(.34,1);this.kp('glas',0,0,{h:76,py:.5});g.restore();light(e.x,e.y-56,90,.5,'pale')}
+  for(const e of LV.ents)if(e.t==='spiegel'&&e.x>l&&e.x<r){const y=e.y+8,d=ease(e.dreh||0);gi('dark',e.x,y-2,30,6,.5);this.kp('spiegel',e.x,y,{h:104});const W=[[-.785,0],[.785,0],[e.id&&e.z===1?1.5708:0,0]],Z3=e.id?[2,2,1]:[2,0,1],z=Z3[e.z],z0=Z3[(e.z+2)%3],ro=W[z][0]+(W[z0][0]-W[z][0])*d;g.save();g.translate(e.x,y-64);g.rotate(ro);g.scale(.34,1);this.kp('glas',0,0,{h:76,py:.5});g.restore();light(e.x,e.y-56,90,.5,'pale')}
    else if(e.t==='knospe'&&e.x>l&&e.x<r){const k=e.o||0;for(let y=e.y-28;y>-1010;y-=10){g.fillStyle='#14131a';g.fillRect(e.x-2.4+Math.sin(y*.05)*3,y-10,4.8,10.6)}if(k<.5)this.kp('knospe',e.x,e.y-34,{h:74,py:0,rot:Math.PI,px:.5});else this.kp('kelch',e.x,e.y-34,{h:74,py:0,rot:0});if(k>.5&&!e.weg){const p=.5+.5*Math.sin(t*2.4);light(e.x,e.y,190,1);g.globalCompositeOperation='lighter';gi('warm',e.x,e.y+4,40,38,.4+.3*p);g.globalCompositeOperation='source-over';this.prop('coal',e.x,e.y+20,36)}}
   for(const o of ows){if(o.x>r||o.x+o.w<l)continue;if(o.k==='dach'){gi('dark',o.x+20,o.y+o.hh+7,20,5,.5);gi('dark',o.x+o.w-20,o.y+o.hh+7,20,5,.5);this.kp('dach',o.x+o.w/2,o.y+o.hh+9,{w:o.w+18,hh:o.hh+15})}
    else if(o.bl){const q=o.bl,k=q.k,x=o.x+o.w/2;if(k<.5)this.kp('knospe',x,o.y+34,{h:46+10*k});else{const z=ease((k-.5)*2);this.kp('blume',x,o.y-6,{w:(o.w+16)*(.55+.45*z),py:0});light(x,o.y,120,.5*z,'pale');if(q.s&&q.a<.9&&q.a>0){const w=Math.sin(t*50)*1.4;this.kp('blume',x+w,o.y-6,{w:(o.w+16),py:0,a:.35})}}}
+   else if(o.k==='cstein'){if(o.off)continue;const j=o.t>0?Math.sin(t*70)*1.6:0;this.kp('sims',o.x+o.w/2+j,o.y-5,{w:o.w+10,py:0})}
    else if((o.k==='sims'||o.k==='balkon')&&o.x<9000)this.kp('sims',o.x+o.w/2,o.y-6,{w:o.w+12,py:0})}
   for(const s of solids){if(s.x>r||s.x+s.w<l)continue;if(s.k==='statue'){gi('dark',s.x+26,s.y+s.h+4,40,7,.5);this.kp('statue',s.x+s.w/2,s.y+s.h+5,{h:s.h+16})}else if(s.k==='mtor'){const k=ease(lim(LV.torK||0,0,1));if(k<1)this.kp('tor',s.x+14,s.y+s.h+4-k*165,{hh:166,w:44})}}
   for(const a of LV.arena||[])for(const h of a.h)if(!h.off&&h.x>l&&h.x<r){const k=ease(h.t||0);g.save();g.beginPath();g.rect(h.x-60,h.y-80,150,h.h+90);g.clip();this.mp('gitter',h.x+15,h.y+h.h+8+(1-k)*270,{hh:270,w:86});g.restore()}},
