@@ -120,7 +120,7 @@ function reset(){P.atemW=0;arenaReset();klosterReset();LV.falle4=0;if(LV.meer){f
 function onDeath(){if(STORY()||ROOM==='prolog'&&!PRAC)SAVE.deaths++;if(LV.r2&&(!boss||boss.st==='dead')){LV.r2=0;rRaum(0);LV.bz=null;if(!SAVE.hammer&&!LV.ents.some(e=>e.t==='hammer'))ent('hammer',15090,-2400)}const c=LV.r2&&!LV.bossGone?null:shrines()[cpNow];const[x,y]=LV.r2&&!LV.bossGone?[R2.x-11,R2.y-40]:c?[c.x+34,c.y-P.h]:LV.start;P.face=1;const w=arenaWave;place(x,y);P.dead=0;reset();schonT=c?1.7:0;if(ROOM==='arena')arenaWave=Math.max(0,w-1);talk.on=frozen=false;P.sit=c?.9:0;cam.x=P.x+60;cam.y=camY=P.y-20;saveNow()}
 /* ---------- Gespraeche ---------- */
 const talk={on:false,l:[],i:0,who:'',t:0,after:null};
-const say=(who,l,after)=>{Object.assign(talk,{on:true,who,l,i:0,t:0,after});frozen=true;letGo();P.vx=0;voxTalk()};
+const say=(who,l,after)=>{Object.assign(talk,{on:true,who,l,i:0,t:0,after,pic:null,pt:0});frozen=true;letGo();P.vx=0;voxTalk()};
 const voxTalk=()=>{if(talk.who==='Die Flamme')vox(talk.l[talk.i])};
 function talkNext(){if(talk.t<.25)return;if(talk.t*46<talk.l[talk.i].length){talk.t=99;return}talk.i++;talk.t=0;voxStop();if(talk.i<talk.l.length)voxTalk();ton('blatt',.16);if(talk.i>=talk.l.length){talk.on=false;frozen=false;const a=talk.after;talk.after=null;if(a)a()}}
 const LINES=[[
@@ -143,7 +143,7 @@ function nearest(t,d){let b=null;for(const e of LV.ents)if(e.t===t&&!e.gone&&Mat
 let canTalk=null;
 function interact(){if(!canTalk||foes.some(f=>f.st!=='die'&&Math.abs(f.x-P.x)<150&&Math.abs(f.y-P.y)<90))return false;const e=canTalk;P.face=e.x>P.x?1:-1;
  if(e.t==='npc'){const seen=e.said?1:0;e.said=1;e.n_=(e.n_??-1)+1;say(e.id===5?'Äbtissin':'Fährfrau',LINES[e.id][Math.min(e.n_,2)]);return true}
- if(e.t==='rune'){if(!e.read){e.read=1;SAVE['rune'+(e.id||'')]=true;saveNow();ton('rune',.4)}say('Runenstein',e.id===5?['Am Anfang war es nicht dunkel.','Am Anfang war es zu hell.']:e.id===4?['Sie haben die Welt getragen. Dann hat jemand gesungen.','Weck sie nicht. Sie haben noch die Hände voll.']:e.id===3?['Wir haben für ihn geläutet.','Er hat gedacht, wir rufen das Meer.']:e.id===2?['Siebzehn Namen. Darunter siebzehn Schals.','Unter dem letzten ist noch Platz.']:['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);return true}
+ if(e.t==='rune'){if(!e.read){e.read=1;SAVE['rune'+(e.id||'')]=true;saveNow();ton('rune',.4)}say('Runenstein',e.id===5?['Am Anfang war es nicht dunkel.','Am Anfang war es zu hell.']:e.id===4?['Sie haben die Welt getragen. Dann hat jemand gesungen.','Weck sie nicht. Sie haben noch die Hände voll.']:e.id===3?['Wir haben für ihn geläutet.','Er hat gedacht, wir rufen das Meer.']:e.id===2?['Siebzehn Namen. Darunter siebzehn Schals.','Unter dem letzten ist noch Platz.']:['Hier hat jemand die größte Flamme versteckt.','Nicht vor dem Mond.']);talk.pic='run'+(e.id||1);return true}
  if(e.t==='altar'){takeScarf(e);return true}return false}
 function finish(){if(ended)return;ended=.01;frozen=true;if(ROOM==='level')SAVE.done=true;if(ROOM==='wald')SAVE.done2=true;if(ROOM==='glocken')SAVE.done3=true;if(ROOM==='berg')SAVE.done4=true;if(ROOM==='kloster')SAVE.done5=true;saveNow();ton('weiter',.42)}
 /* ---------- Gegenstaende und Umgebung ---------- */
