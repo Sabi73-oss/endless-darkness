@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Bilder ---------- */
-const PX=FR.PX,IMG={},TINT={};let loaded=0;const NAMES_=['ninja','ninja_dim','drowned','witch','guard','crawler','npc','lmann','scarf','scarf_dim','props','sky','mid','mid_v','mid_c','fx','fx2','pro','ninja_bare','wald','wfoe','wsm','foe1','nin2','hak','hak_dim','nfrei','nfrei_dim','lm2','fischer','grab','koehl','koehl2','fx3','zus','sky_a','mid_a','mond','mprops','mfoe','mid_g','gleit','mid_b','bprops','bfoe','riese','ham','kprops','kfoe','mid_k','sky_b','sky_k'];
+const PX=FR.PX,IMG={},TINT={};let loaded=0;const NAMES_=['ninja','ninja_dim','drowned','witch','guard','crawler','npc','lmann','scarf','scarf_dim','props','sky','mid','mid_v','mid_c','fx','fx2','pro','ninja_bare','wald','wfoe','wsm','foe1','nin2','hak','hak_dim','nfrei','nfrei_dim','lm2','fischer','grab','koehl','koehl2','fx3','zus','sky_a','mid_a','mond','mprops','mfoe','mid_g','gleit','mid_b','bprops','bfoe','riese','ham','kprops','kfoe','mid_k','sky_b','sky_k','kap1','kap2','kap3','kap4','kap5'];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function tinted(i,col,a){if(g.isGL){const c=g.col(col);return{of:i,r:c[0],g:c[1],b:c[2],k:a}}const c=mk(i.width,i.height),x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.globalAlpha=a;x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
 const PAT={},CAP={},pat=(i,k)=>{if(g.isGL)return{pi:i,k};const p=mk(1,1).getContext('2d').createPattern(i,'repeat');p.setTransform(new DOMMatrix().scale(k));return p};

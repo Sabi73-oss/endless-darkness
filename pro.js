@@ -26,8 +26,10 @@ function vox(l){voxStop();const b=vbuf&&vbuf[VOX[l]];if(!b||mute||!OPT.voice)ret
 /* ---------- Uebergang zwischen Kapiteln: Tafel im Dunkeln, dann laeuft er von links ins Bild ---------- */
 let SIM=null,card=null,arrive=0,fadeV=1.6;
 function walkIn(){P.x=6;P.ox=6;arrive=1.15;frozen=true;fadeV=.75;fade=1;if(!BARE)scarf.forEach((s,i)=>{s.x=s.px=P.x+11-i*3;s.y=s.py=P.y+8})}
-function passage(room,a,b){ended=0;outE=null;frozen=false;start(room,true);LV.areas[0].seen=1;walkIn();card={t:0,m:3.1,a,b};ton('tief',.4)}
-function cardDraw(){const t=card.t,a=lim(Math.min((t-.3)/.7,(card.m-t)/.6),0,1);g.fillStyle='#070e0c';g.fillRect(0,0,W,H);g.globalAlpha=a;g.textAlign='center';g.fillStyle='#c98a4a';g.font='400 19px Fell,Georgia,serif';g.fillText(card.a,W/2,H/2-26);g.fillStyle='#ecdfc4';g.font='400 44px Fell,Georgia,serif';g.fillText(card.b,W/2,H/2+20);const w=90*a;g.fillStyle='#ff9a3a';g.fillRect(W/2-w,H/2+40,w*2,1.5);g.globalAlpha=1}
+function passage(room,a,b){ended=0;outE=null;frozen=false;start(room,true);LV.areas[0].seen=1;walkIn();card={t:0,m:4.4,a,b};ton('tief',.4)}
+function cardDraw(){const t=card.t,a=lim(Math.min((t-.3)/.7,(card.m-t)/.6),0,1),im=IMG['kap'+(card.a.match(/\d/)||[0])[0]],T=im?H*.74:H/2-6;g.fillStyle='#070e0c';g.fillRect(0,0,W,H);
+ if(im){/* Holzstich wie in einem alten Buch: helle Linien auf Schwarz */const k=lim((t-.15)/1.1,0,1)*lim((card.m-t)/.6,0,1),z=1+t*.012,h=Math.min(H*.56,W*.72*im.height/im.width)*z,w=h*im.width/im.height;g.globalAlpha=ease(k);g.globalCompositeOperation='lighter';g.drawImage(im,W/2-w/2,H*.335-h/2,w,h);g.globalCompositeOperation='source-over'}
+ g.globalAlpha=a;g.textAlign='center';g.fillStyle='#c98a4a';g.font='400 18px Fell,Georgia,serif';g.fillText(card.a,W/2,T-20);g.fillStyle='#ecdfc4';g.font='400 '+(im?38:44)+'px Fell,Georgia,serif';g.fillText(card.b,W/2,T+22);const w=90*a;g.fillStyle='#ff9a3a';g.fillRect(W/2-w,T+40,w*2,1.5);g.globalAlpha=1}
 function proStep(dt){if(ROOM!=='prolog')return;
  sinceV+=dt;for(const v of LV.voices)if(!v.s&&P.x>v.x&&!P.dead&&!frozen){if(P.x>v.x+620)v.s=1;else if(sinceV>5){v.s=1;sinceV=0;voice.q.push(v.l)}}
  if(voice.t>0)voice.t-=dt;else if(voice.q.length&&!talk.on&&areaT<=.4){voice.l=voice.q.shift();voice.m=voice.t=2.7+voice.l.length*.06;if(!vox(voice.l))whisper()}
