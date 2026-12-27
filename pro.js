@@ -45,6 +45,7 @@ const outX=()=>{if(arrive>0)return .6;if(!ended||ended>90||!outE)return 0;if(out
 function takeScarf(e){e.gone=1;frozen=true;letGo();P.vx=0;voice.q=[];voice.t=0;P.face=e.x>P.x?1:-1;flameAt(e.x,e.y-48);bflame.st='rise';bflame.y1=e.y-118;bflame.pro=1;ton('schale',.42);ton('ort',.3,1,.3);dust(e.x,e.y-46,26,'#ff8a3a',150,1,-90)}
 function gotScarf(){BARE=false;LV.got=1;P.hasDbl=true;scarf.forEach((s,i)=>{s.x=s.px=P.x+11-i*3*P.face;s.y=s.py=P.y+8});LV.areas[2].amb=[128,124,112]}
 function levelDone(){SAVE.time+=time;time=0;SAVE.chap=2;SAVE.cp2=-1;saveNow();passage('wald','Kapitel 2','Der Aschewald')}
+function glockenDone(){SAVE.time+=time;time=0;SAVE.chap=4;SAVE.cp4=-1;saveNow();passage('berg','Kapitel 4','Der Berg der Schläfer')}
 function waldDone(){SAVE.time+=time;time=0;SAVE.chap=3;SAVE.cp3=-1;saveNow();passage('glocken','Kapitel 3','Die versunkenen Glocken')}
 function proDone(){SAVE.time+=time;time=0;SAVE.pro=2;SAVE.cp=-1;saveNow();passage('level','Kapitel 1','Das Moor')}
 /* ---------- Zeichnen ---------- */

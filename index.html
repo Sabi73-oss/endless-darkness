@@ -85,6 +85,9 @@ button.platz{padding:0 0 8px;min-height:0;text-align:left;background:rgba(10,18,
 .platz .bild{position:relative;width:100%;aspect-ratio:2;background:#0c1512 center/cover;margin-bottom:6px;border-bottom:1px solid rgba(200,168,103,.28)}.platz .bild i{position:absolute;left:6px;top:5px;font:400 15px/1 Fell,Georgia,serif;color:#ffe4b8;background:rgba(6,12,10,.8);padding:3px 7px 4px}
 .platz b{font:400 18px/1.1 Fell,Georgia,serif;color:#ffdca8;padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.platz small{font:400 12.5px/1.3 Georgia,serif;color:#b9c4b0;padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.platz small.tag{color:#8d9a87}
 .platz.leer{border-style:dashed}.platz.leer b{color:#77836f}.platz.an{border-color:#ffb04e;box-shadow:0 0 0 3px #0a0f0c,0 0 26px 3px rgba(255,120,30,.45)}.platz:active{background:rgba(52,24,12,.85)}.platz.frisch{animation:glimm 1.3s}@keyframes glimm{0%{border-color:#fff0c4;box-shadow:0 0 0 3px #0a0f0c,0 0 46px 10px rgba(255,140,40,.8)}}
+.waffen{display:flex;gap:10px;justify-content:center;margin-top:2px}.waffe{background:rgba(10,18,15,.6);border:0;border-bottom:2px solid var(--rang);padding:6px 10px 5px;display:flex;flex-direction:column;align-items:center;min-width:92px;opacity:.62;color:#ecdfc4;font-family:inherit}.waffe.an{opacity:1;background:rgba(40,26,14,.75);box-shadow:0 0 0 1px var(--rang)}.waffe canvas{width:88px;height:46px}.waffe b{font:400 17px Fell,Georgia,serif}.waffe small{color:var(--rang);font-size:12px}
+.right:has(.waffen){max-height:100%;overflow-y:auto}.right:has(.waffen) .fl{width:min(92px,12.6vw)!important}.right:has(.waffen) canvas{max-width:60px}.right:has(.waffen) .waffe canvas{max-width:88px}.right:has(.waffen) .fl small{display:none}
+.dicht .nav small{display:none}.dicht .nav{padding-top:5px;padding-bottom:5px}
 </style>
 </head>
 <body>
@@ -100,7 +103,7 @@ button.platz{padding:0 0 8px;min-height:0;text-align:left;background:rgba(10,18,
 <script src="foes.js"></script>
 <script src="boss.js"></script>
 <script src="pro.js"></script>
-<script src="wald.js"></script><script src="glocken.js"></script>
+<script src="wald.js"></script><script src="glocken.js"></script><script src="berg.js"></script>
 <script src="mond.js"></script><script src="art.js"></script>
 <script src="ui.js"></script>
 <script src="stand.js"></script>
