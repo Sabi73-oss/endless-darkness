@@ -155,7 +155,7 @@ const BERGART={
    if(b.fr===0&&b.st!=='wake'){const p=.5+.5*Math.sin(t*3);g.globalCompositeOperation='lighter';for(const d of[-1,1])gi('pale',x+d*23,y-262,12,9,.25+.2*p);g.globalCompositeOperation='source-over'}}},
  bergMitte(t){if(!LV.berg)return;if(!this.tl.length||window.ROH)this.roh();const l=cam.x-VW/2-60,r=cam.x+VW/2+60;
   for(const o of ows)if(!o.off&&o.x<r&&o.x+o.w>l){if(o.br){const m=.5-.5*Math.cos((time/4.6)*6.283+o.br.p);this.bp('platte',o.x+o.w/2,o.y-6,{w:o.w+20,py:0});if(Math.random()<.04)parts.push({x:o.x+Math.random()*o.w,y:o.y+30,vx:0,vy:30,l:.9,m:.9,c:'#dfe9ee',s:2,g:260})}}
-  if(FR.bprops?.kante&&IMG.bprops){const K=(x,y,fl,n)=>{const m=FR.bprops[n];if(x<l-240||x>r+240)return;g.save();g.translate(x,y-12);if(fl)g.scale(-1,1);g.drawImage(IMG.bprops,m[0],m[1],m[2],m[3],-200,0,m[2]/1.44,m[3]/1.44);g.restore()};K(11096,-1928,1,'kante');K(16676,-2400,0,'kante');K(12905,-2400,1,'kante2')}
+  if(FR.bprops?.kante&&IMG.bprops){const K=(x,y,fl,n)=>{const m=FR.bprops[n];if(x<l-240||x>r+240)return;g.save();g.translate(x,y-12);if(fl)g.scale(-1,1);g.drawImage(IMG.bprops,m[0],m[1],m[2],m[3],-200,0,m[2]/1.44,m[3]/1.44);g.restore()};K(11096,-1928,1,'kante');K(9496,-1760,1,'kante');K(16676,-2400,0,'kante');K(12905,-2400,1,'kante2')}
   for(const s of solids)if(s.k==='hedge'&&!s.off&&s.x<r&&s.x+s.w>l){const y=s.y+s.h+6;for(const[d,h,w]of[[-14,250,44],[16,330,56],[2,190,40],[-26,130,34]])this.bp('zapfen',s.x+17+d,y,{hh:h,w,rot:Math.PI,py:0});this.bp('scherben',s.x+17,y+4,{w:130})}
   for(const s of solids)if(s.k==='fels'&&s.x<r&&s.x+s.w>l)this.bp('fels',s.x+s.w/2,s.y+s.h+4,{h:s.h+16});
   for(const q of LV.tropf)if(q.x>l&&q.x<r&&!q.w)this.bp('zapfen',q.x+(q.h?Math.sin(t*80)*1.2:0),Math.max(q.yy,cam.y-VH*.58+34),{h:52});
