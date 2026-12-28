@@ -77,8 +77,10 @@ function glideStep(dt){P.zug=0;const f=SAVE.gleit&&!BARE&&P.glP&&I.jump&&!P.grou
  let z=null;for(const e of LV.ents)if(e.t==='zug'&&Math.abs(P.x+11-e.x)<(e.w||62)&&P.y+40<=e.y+4&&P.y+40>e.top-14&&(e.s===undefined||e.s>.06)){z=e;break}
  if(LV.bz&&Math.abs(P.x+11-LV.bz.x)<LV.bz.w&&P.y+40<=LV.bz.y+6&&P.y+40>LV.bz.top-20)z=LV.bz;
  if(P.vy<-30&&!z&&!P.glide)return;if(!P.glide){P.glide=.01;P.spin=0;ton('tuch',.3)}P.glide=Math.min(1,P.glide+dt*6);
- if(z){const d=P.y+40-z.top,v=(d>70?-400:-400*lim(d/70,-.15,1))*(z.s??1);P.vy+=(v-P.vy)*Math.min(1,dt*7);P.zug=1;P.jumping=false;P.hasDbl=true}
- else if(P.vy>GLV)P.vy+=(GLV-P.vy)*Math.min(1,dt*11)}
+ if(z){const berg=LV.berg&&z!==LV.bz,d=P.y+40-z.top,v=(berg?-lim(d*5+60,0,400):d>70?-400:-400*lim(d/70,-.15,1))*(z.s??1);P.vy+=(v-P.vy)*Math.min(1,dt*(berg?22:7));
+  /* ohne Eingabe traegt dich die Saeule sanft zur Mitte */if(berg&&!I.x){const nx=P.x+lim(z.x-P.x-11,-90*dt,90*dt);if(frei(nx,P.y))P.x=nx}P.zug=1;P.jumping=false;P.hasDbl=true}
+ else{/* ueber der grossen Schlucht hebt dich die Boee */const q=LV.berg&&LV.wind.find(w=>w.auf&&w.s>.3&&P.x>w.auf[0]&&P.x<w.auf[1]&&P.y<w.y1);
+  if(q){P.vy=P.y+40>q.auf[2]?Math.min(P.vy,-170):Math.min(P.vy,0);P.jumping=false}else if(P.vy>GLV)P.vy+=(GLV-P.vy)*Math.min(1,dt*11)}}
 /* ---------- Gegner im Wasser ----------
  Nix: haengt man ihm zu lange auf Abstand, taucht er in seine Pfuetze und kommt hinter dir hoch.
  Gloeckner: traegt eine Glocke ueber dem Kopf. Von vorn klingt sie nur. Hinter ihm, ueber ihm oder nach seinem Ansturm ist er weich. */
